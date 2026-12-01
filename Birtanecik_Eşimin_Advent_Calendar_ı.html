@@ -1,0 +1,2554 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Birtanecik Eşimin Advent Calendar'ı</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Playfair Display & Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Canvas Confetti -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        serif: ['"Playfair Display"', 'Georgia', 'serif'],
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                    },
+                    colors: {
+                        velvet: {
+                            950: '#140508',
+                            900: '#23090e',
+                            800: '#380f18',
+                            700: '#4e1622',
+                        },
+                        gold: {
+                            200: '#f9e9c2',
+                            300: '#eed28b',
+                            400: '#e0bb5e',
+                            500: '#cfa036',
+                            600: '#a67b20',
+                        }
+                    },
+                    animation: {
+                        'float': 'float 5s ease-in-out infinite',
+                        'shimmer': 'shimmer 2.8s linear infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-6px)' },
+                        },
+                        shimmer: {
+                            '0%': { backgroundPosition: '-200% 0' },
+                            '100%': { backgroundPosition: '200% 0' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background: radial-gradient(circle at top center, #3b0f19 0%, #21080d 48%, #120407 100%);
+            min-height: 100vh;
+            color: #fdf8ee;
+            overflow-x: hidden;
+        }
+
+        #snowCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .door-container {
+            perspective: 1000px;
+        }
+
+        .door-card {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.55s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease;
+            transform-style: preserve-3d;
+        }
+
+        .door-card:hover {
+            transform: translateY(-4px) scale(1.02);
+        }
+
+        .gold-border {
+            border: 1px solid rgba(224, 187, 94, 0.32);
+            box-shadow: 0 12px 32px -10px rgba(0, 0, 0, 0.65), inset 0 1px 0 0 rgba(249, 233, 194, 0.18);
+        }
+
+        .gold-border-active {
+            border: 1.5px solid rgba(238, 210, 139, 0.85);
+            box-shadow: 0 0 28px rgba(224, 187, 94, 0.28), inset 0 0 16px rgba(224, 187, 94, 0.14);
+        }
+
+        .shimmer-bg {
+            background: linear-gradient(90deg, rgba(224,187,94,0.15) 0%, rgba(249,233,194,0.48) 50%, rgba(224,187,94,0.15) 100%);
+            background-size: 200% 100%;
+            animation: shimmer 3s infinite linear;
+        }
+
+        .snow-cap::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 7px;
+            background: linear-gradient(180deg, rgba(255,255,255,0.82) 0%, rgba(226,232,240,0.28) 70%, transparent 100%);
+            border-radius: 24px 24px 50% 50% / 12px 12px 6px 6px;
+            pointer-events: none;
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #140508;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #4e1622;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #cfa036;
+        }
+
+        @keyframes gentleShake {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-5px) rotate(-1deg); }
+            40% { transform: translateX(5px) rotate(1deg); }
+            60% { transform: translateX(-4px); }
+            80% { transform: translateX(4px); }
+        }
+        .shake-door {
+            animation: gentleShake 0.45s ease-in-out;
+        }
+
+        /* Dress-Up Stage Backdrops */
+        .stage-winter {
+            background: linear-gradient(180deg, #132542 0%, #294c7a 52%, #dce8f5 100%);
+        }
+        .stage-ballroom {
+            background: radial-gradient(circle at 50% 22%, #631b2d 0%, #2d0b14 60%, #140408 100%);
+        }
+        .stage-chalet {
+            background: radial-gradient(circle at 50% 24%, #6e3f23 0%, #381e10 62%, #1a0c06 100%);
+        }
+        .stage-paris {
+            background: linear-gradient(180deg, #3b1c36 0%, #8e4860 52%, #ebd0c5 100%);
+        }
+        .stage-runway {
+            background: radial-gradient(circle at 50% 14%, #3c334d 0%, #191524 65%, #0c0a12 100%);
+        }
+    </style>
+</head>
+<body class="font-sans antialiased selection:bg-gold-500 selection:text-velvet-950">
+
+    <!-- Falling Snow Particles -->
+    <canvas id="snowCanvas"></canvas>
+
+    <!-- Warm Ambient Top Glow -->
+    <div class="fixed top-0 left-1/2 -translate-x-1/2 w-[92vw] max-w-4xl h-64 bg-gold-500/10 blur-[120px] rounded-full pointer-events-none z-0"></div>
+
+    <!-- Main Wrapper -->
+    <div class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10 flex flex-col min-h-screen">
+
+        <!-- Header -->
+        <header class="text-center mb-6 sm:mb-8">
+            <div class="inline-flex items-center justify-center gap-3 text-gold-300/85 text-xs sm:text-sm tracking-[0.24em] uppercase mb-2.5 font-medium">
+                <span class="w-8 sm:w-12 h-[1px] bg-gradient-to-r from-transparent to-gold-400/60"></span>
+                <span>🎄 Aralık Sürprizleri & Yılbaşı Masalı ✨</span>
+                <span class="w-8 sm:w-12 h-[1px] bg-gradient-to-l from-transparent to-gold-400/60"></span>
+            </div>
+
+            <h1 id="mainTitle" class="font-serif text-3xl sm:text-5xl md:text-6xl font-bold text-transparent bg-clip-text bg-gradient-to-b from-gold-200 via-gold-300 to-gold-500 drop-shadow-sm tracking-tight leading-tight px-2 select-none">
+                Birtanecik Eşimin Advent Calendar'ı
+            </h1>
+
+            <p class="mt-2.5 text-gold-200/75 text-sm sm:text-base max-w-xl mx-auto font-light italic font-serif">
+                1 Aralık'tan yılbaşı gecesine kadar her gün senin için sakladığım küçük bir mutluluk...
+            </p>
+
+            <!-- Server Time Offline / Verification Warning Banner -->
+            <div id="serverTimeBanner" class="hidden mt-4 max-w-xl mx-auto">
+                <div class="bg-rose-950/90 border border-rose-400/50 text-rose-200 px-4 py-3 rounded-2xl text-xs sm:text-sm font-medium flex flex-col sm:flex-row items-center justify-center gap-2.5 shadow-xl">
+                    <div class="flex items-center gap-2">
+                        <i class="fa-solid fa-shield-halved text-rose-400 text-base"></i>
+                        <span id="serverTimeBannerText">Gerçek zaman doğrulanıyor, lütfen internet bağlantınızı kontrol edin.</span>
+                    </div>
+                    <button type="button" onclick="retryServerTimeSync()" class="px-3 py-1 rounded-xl bg-rose-500/25 hover:bg-rose-500/40 border border-rose-400/40 text-rose-100 text-xs font-semibold transition shrink-0">
+                        <i class="fa-solid fa-rotate-right mr-1"></i> Tekrar Dene
+                    </button>
+                </div>
+            </div>
+
+            <!-- Navigation Tabs -->
+            <div class="mt-6 inline-flex p-1.5 rounded-2xl bg-velvet-950/85 border border-gold-400/30 shadow-xl backdrop-blur-md">
+                <button id="tabCalendarBtn" onclick="switchMainTab('calendar')" class="px-4 sm:px-6 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-2 bg-gradient-to-r from-gold-400 to-gold-500 text-velvet-950 shadow-md">
+                    <span>🎄 Advent Calendar (1 - 31 Aralık)</span>
+                </button>
+                <button id="tabGameBtn" onclick="switchMainTab('game')" class="px-4 sm:px-6 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center gap-2 text-gold-200/80 hover:text-gold-200">
+                    <span>👗 Sıla'nın Stil Atölyesi</span>
+                </button>
+            </div>
+
+            <!-- Test/Preview Mode Banner (Only shown when activated inside secret admin panel) -->
+            <div id="previewBanner" class="hidden mt-4">
+                <div class="inline-flex items-center gap-2 bg-amber-500/20 border border-amber-400/50 text-amber-200 px-4 py-1.5 rounded-full text-xs font-medium">
+                    <i class="fa-solid fa-eye"></i>
+                    <span>Önizleme / Test Modu Açık: Tüm 31 gün test için açılabilir.</span>
+                    <button type="button" onclick="openAdminPanelDirect()" class="underline hover:text-white ml-1 font-semibold">Paneli Aç</button>
+                </div>
+            </div>
+        </header>
+
+        <!-- ===================================================================== -->
+        <!-- TAB 1: ADVENT CALENDAR (1 - 31 ARALIK)                                -->
+        <!-- ===================================================================== -->
+        <div id="calendarView" class="flex-grow flex flex-col">
+            <!-- Live Server-Time Countdown to December 31, 2026 23:59:59 (Istanbul UTC+3) -->
+            <section class="max-w-2xl mx-auto w-full mb-9 sm:mb-11">
+                <div class="bg-velvet-900/75 backdrop-blur-md rounded-3xl gold-border p-5 sm:p-6 text-center relative overflow-hidden">
+                    <div class="flex flex-col sm:flex-row items-center justify-between gap-2 mb-4 border-b border-gold-400/15 pb-3">
+                        <span id="countdownLabel" class="text-xs sm:text-sm font-medium text-gold-300 flex items-center gap-2">
+                            <i class="fa-solid fa-champagne-glasses text-gold-400"></i>
+                            <span>31 Aralık Gece Yarısına (Yeni Yıla) Kalan Süre</span>
+                        </span>
+                        <button id="toggleTimerModeBtn" type="button" onclick="toggleTimerMode()" class="text-xs text-gold-200/70 hover:text-gold-300 bg-velvet-800/80 hover:bg-velvet-700/80 px-3 py-1 rounded-full transition border border-gold-400/20">
+                            <i class="fa-solid fa-repeat mr-1"></i> <span id="timerModeText">Sonraki Kutuyu Göster</span>
+                        </button>
+                    </div>
+
+                    <!-- Digits -->
+                    <div class="grid grid-cols-4 gap-2 sm:gap-4 max-w-md mx-auto">
+                        <div class="bg-velvet-950/85 rounded-2xl p-2.5 sm:p-3.5 border border-gold-400/20">
+                            <div id="cd-days" class="font-serif text-2xl sm:text-4xl font-bold text-gold-300">--</div>
+                            <div class="text-[10px] sm:text-xs uppercase tracking-wider text-gold-200/60 mt-1">Gün</div>
+                        </div>
+                        <div class="bg-velvet-950/85 rounded-2xl p-2.5 sm:p-3.5 border border-gold-400/20">
+                            <div id="cd-hours" class="font-serif text-2xl sm:text-4xl font-bold text-gold-300">--</div>
+                            <div class="text-[10px] sm:text-xs uppercase tracking-wider text-gold-200/60 mt-1">Saat</div>
+                        </div>
+                        <div class="bg-velvet-950/85 rounded-2xl p-2.5 sm:p-3.5 border border-gold-400/20">
+                            <div id="cd-minutes" class="font-serif text-2xl sm:text-4xl font-bold text-gold-300">--</div>
+                            <div class="text-[10px] sm:text-xs uppercase tracking-wider text-gold-200/60 mt-1">Dakika</div>
+                        </div>
+                        <div class="bg-velvet-950/85 rounded-2xl p-2.5 sm:p-3.5 border border-gold-400/20">
+                            <div id="cd-seconds" class="font-serif text-2xl sm:text-4xl font-bold text-gold-400">--</div>
+                            <div class="text-[10px] sm:text-xs uppercase tracking-wider text-gold-200/60 mt-1">Saniye</div>
+                        </div>
+                    </div>
+
+                    <!-- Verified Server Date & Progress Status -->
+                    <div class="mt-4 pt-3 border-t border-gold-400/10 flex flex-wrap items-center justify-center gap-3 sm:gap-4 text-xs text-gold-200/70">
+                        <span id="todayDateDisplay"><i class="fa-solid fa-shield-check mr-1 text-emerald-400"></i> Zaman doğrulanıyor...</span>
+                        <span>•</span>
+                        <span id="openedCountDisplay"><i class="fa-solid fa-gift mr-1 text-gold-400"></i> Açılan: 0 / 31</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 31 Doors Grid -->
+            <main class="flex-grow">
+                <div id="calendarGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3.5 sm:gap-5">
+                    <!-- Dynamically rendered 1..31 boxes -->
+                </div>
+            </main>
+        </div>
+
+        <!-- ===================================================================== -->
+        <!-- TAB 2: SILA'NIN STİL ATÖLYESİ (DRESS-UP GAME)                         -->
+        <!-- ===================================================================== -->
+        <section id="gameView" class="hidden flex-grow">
+            <div class="bg-velvet-900/75 backdrop-blur-md rounded-3xl gold-border p-4 sm:p-6 lg:p-8 shadow-2xl">
+                
+                <!-- Studio Header & Quick Actions -->
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-5 mb-6 border-b border-gold-400/15">
+                    <div class="text-center lg:text-left">
+                        <h2 class="font-serif text-2xl sm:text-3xl font-bold text-gold-200 flex items-center justify-center lg:justify-start gap-2.5">
+                            <i class="fa-solid fa-crown text-gold-400"></i>
+                            Sıla'nın Stil Atölyesi
+                        </h2>
+                        <p class="text-xs sm:text-sm text-gold-200/70 mt-0.5">
+                            Kabanlar, kazaklar, elbiseler ve 16 farklı renk seçeneğiyle kendi stilini oluştur!
+                        </p>
+                    </div>
+
+                    <!-- Action Bar -->
+                    <div class="flex flex-wrap items-center justify-center gap-2">
+                        <button type="button" onclick="applyPreset('sila_signature')" class="px-3.5 py-2 rounded-xl bg-velvet-800 hover:bg-velvet-700 text-gold-200 border border-gold-400/35 text-xs font-semibold transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-rotate-left text-gold-400"></i> Varsayılana Dön
+                        </button>
+                        <button type="button" onclick="randomizeOutfit()" class="px-3 py-2 rounded-xl bg-velvet-800 hover:bg-velvet-700 text-gold-200 border border-gold-400/30 text-xs font-semibold transition" title="Rastgele Kombin">
+                            <i class="fa-solid fa-shuffle text-gold-400"></i>
+                        </button>
+                        <button type="button" onclick="downloadOutfitPng()" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-gold-400 to-gold-500 hover:from-gold-300 hover:to-gold-400 text-velvet-950 text-xs font-bold shadow-lg transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-camera"></i> Kombini İndir (PNG)
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Main Studio Two-Column Grid -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                    
+                    <!-- LEFT: ANATOMICAL DOLL STAGE (5 cols) -->
+                    <div class="lg:col-span-5 flex flex-col items-center">
+                        <div id="dollStage" class="stage-chalet w-full max-w-[390px] aspect-[3/4.4] rounded-3xl gold-border-active relative overflow-hidden flex items-center justify-center shadow-2xl transition-all duration-500">
+                            
+                            <!-- Backdrop Ambient SVG -->
+                            <svg id="stageBackdropSvg" class="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 360 530" preserveAspectRatio="xMidYMid slice"></svg>
+
+                            <!-- SILA ANATOMICAL CHARACTER SVG -->
+                            <svg id="silaDollSvg" viewBox="0 0 360 530" class="w-full h-full relative z-10 drop-shadow-[0_14px_24px_rgba(0,0,0,0.5)]">
+                                <defs>
+                                    <!-- Skin Gradients -->
+                                    <linearGradient id="skinGrad" x1="0" y1="0" x2="1" y2="1">
+                                        <stop offset="0%" stop-color="#fae2d4"/>
+                                        <stop offset="55%" stop-color="#f2ccb7"/>
+                                        <stop offset="100%" stop-color="#e2ae95"/>
+                                    </linearGradient>
+                                    <radialGradient id="blushGrad" cx="50%" cy="50%" r="50%">
+                                        <stop offset="0%" stop-color="#e57c84" stop-opacity="0.46"/>
+                                        <stop offset="100%" stop-color="#e57c84" stop-opacity="0"/>
+                                    </radialGradient>
+                                    <!-- Blue-Green Eye Iris -->
+                                    <radialGradient id="eyeIrisGrad" cx="45%" cy="40%" r="55%">
+                                        <stop offset="0%" stop-color="#84cad4"/>
+                                        <stop offset="55%" stop-color="#48899c"/>
+                                        <stop offset="100%" stop-color="#224957"/>
+                                    </radialGradient>
+                                    <!-- Honey-Ash Wavy Hair -->
+                                    <linearGradient id="hairGrad" x1="0" y1="0" x2="1" y2="1">
+                                        <stop id="hairStop1" offset="0%" stop-color="#dcb471"/>
+                                        <stop id="hairStop2" offset="50%" stop-color="#ba8c49"/>
+                                        <stop id="hairStop3" offset="100%" stop-color="#885e27"/>
+                                    </linearGradient>
+                                    <linearGradient id="hairHighlight" x1="0" y1="0" x2="0" y2="1">
+                                        <stop offset="0%" stop-color="#f8e1b0" stop-opacity="0.65"/>
+                                        <stop offset="100%" stop-color="#ba8c49" stop-opacity="0"/>
+                                    </linearGradient>
+                                    <!-- Metallic Gradients -->
+                                    <linearGradient id="silverGrad" x1="0" y1="0" x2="1" y2="1">
+                                        <stop offset="0%" stop-color="#ffffff"/>
+                                        <stop offset="50%" stop-color="#cbd5e1"/>
+                                        <stop offset="100%" stop-color="#94a3b8"/>
+                                    </linearGradient>
+                                    <linearGradient id="goldMetalGrad" x1="0" y1="0" x2="1" y2="1">
+                                        <stop offset="0%" stop-color="#fef08a"/>
+                                        <stop offset="50%" stop-color="#eab308"/>
+                                        <stop offset="100%" stop-color="#a16207"/>
+                                    </linearGradient>
+                                    <!-- Dynamic Garment Shading Gradients -->
+                                    <linearGradient id="dressGrad" x1="0" y1="0" x2="1" y2="0.4">
+                                        <stop id="dressStopL" offset="0%" stop-color="#9e2a42"/>
+                                        <stop id="dressStopM" offset="48%" stop-color="#7a162b"/>
+                                        <stop id="dressStopR" offset="100%" stop-color="#470916"/>
+                                    </linearGradient>
+                                    <linearGradient id="topGrad" x1="0" y1="0" x2="1" y2="0.3">
+                                        <stop id="topStopL" offset="0%" stop-color="#f05a6b"/>
+                                        <stop id="topStopM" offset="50%" stop-color="#d12438"/>
+                                        <stop id="topStopR" offset="100%" stop-color="#8a1120"/>
+                                    </linearGradient>
+                                    <linearGradient id="bottomGrad" x1="0" y1="0" x2="1" y2="0.2">
+                                        <stop id="bottomStopL" offset="0%" stop-color="#5d89bd"/>
+                                        <stop id="bottomStopM" offset="50%" stop-color="#3b6598"/>
+                                        <stop id="bottomStopR" offset="100%" stop-color="#1f3b5e"/>
+                                    </linearGradient>
+                                    <linearGradient id="coatGrad" x1="0" y1="0" x2="1" y2="0.3">
+                                        <stop id="coatStopL" offset="0%" stop-color="#ffffff"/>
+                                        <stop id="coatStopM" offset="50%" stop-color="#f5f0e6"/>
+                                        <stop id="coatStopR" offset="100%" stop-color="#cfc6b6"/>
+                                    </linearGradient>
+                                    <linearGradient id="shoeGrad" x1="0" y1="0" x2="1" y2="0">
+                                        <stop id="shoeStopL" offset="0%" stop-color="#f05a6b"/>
+                                        <stop id="shoeStopM" offset="50%" stop-color="#d12438"/>
+                                        <stop id="shoeStopR" offset="100%" stop-color="#8a1120"/>
+                                    </linearGradient>
+                                </defs>
+
+                                <!-- LAYER 1: BACK HAIR -->
+                                <g id="layer-hair-back"></g>
+
+                                <!-- LAYER 2: ANATOMICAL BASE BODY -->
+                                <g id="layer-body">
+                                    <!-- Legs -->
+                                    <path d="M148,266 C145,305 147,345 148,375 C148,412 149,445 150,472 L162,472 C164,445 166,412 167,375 C169,345 173,308 178,278 Z" fill="url(#skinGrad)"/>
+                                    <path d="M212,266 C215,305 213,345 212,375 C212,412 211,445 210,472 L198,472 C196,445 194,412 193,375 C191,345 187,308 182,278 Z" fill="url(#skinGrad)"/>
+                                    <path d="M178,278 C173,308 169,345 167,375 C166,412 164,445 162,472 L159,472 C161,445 163,412 164,375 C166,345 170,308 175,278 Z" fill="#d4987d" opacity="0.32"/>
+                                    <path d="M182,278 C187,308 191,345 193,375 C194,412 196,445 198,472 L201,472 C199,445 197,412 196,375 C194,345 190,308 185,278 Z" fill="#d4987d" opacity="0.32"/>
+
+                                    <!-- Left & Right Arms -->
+                                    <path d="M136,152 C122,168 112,194 112,216 C112,236 115,254 116,268 C116,276 114,283 118,287 C121,289 125,286 125,279 C125,272 124,265 125,257 C126,242 126,228 128,215 C131,196 138,178 147,164 Z" fill="url(#skinGrad)"/>
+                                    <path d="M224,152 C238,168 248,194 248,216 C248,236 245,254 244,268 C244,276 246,283 242,287 C239,289 235,286 235,279 C235,272 236,265 235,257 C234,242 234,228 232,215 C229,196 222,178 213,164 Z" fill="url(#skinGrad)"/>
+
+                                    <!-- Neck, Shoulders, Bust, Narrow Waist, Hips -->
+                                    <path d="M167,122 L193,122 L195,138 C210,141 222,146 226,154 L214,192 C209,208 204,220 204,232 C204,246 214,258 214,272 C214,280 208,285 180,285 C152,285 146,280 146,272 C146,258 156,246 156,232 C156,220 151,208 146,192 L134,154 C138,146 150,141 165,138 Z" fill="url(#skinGrad)"/>
+
+                                    <!-- Subtle Collarbone & Bust Shading -->
+                                    <path d="M153,150 Q167,156 176,152" stroke="#d19377" stroke-width="1.4" fill="none" stroke-linecap="round" opacity="0.6"/>
+                                    <path d="M207,150 Q193,156 184,152" stroke="#d19377" stroke-width="1.4" fill="none" stroke-linecap="round" opacity="0.6"/>
+                                    <path d="M159,188 Q170,197 179,189" stroke="#d19377" stroke-width="1.3" fill="none" stroke-linecap="round" opacity="0.45"/>
+                                    <path d="M201,188 Q190,197 181,189" stroke="#d19377" stroke-width="1.3" fill="none" stroke-linecap="round" opacity="0.45"/>
+                                    <path d="M167,122 Q180,134 193,122 L194,132 Q180,139 166,132 Z" fill="#cc8d72" opacity="0.55"/>
+                                </g>
+
+                                <!-- LAYER 3: BASE CAMISOLE -->
+                                <g id="layer-basewear">
+                                    <path d="M157,162 L163,162 Q180,178 197,162 L203,162 L204,232 L156,232 Z" fill="#fdfbf7" opacity="0.95"/>
+                                    <path d="M156,232 L204,232 L212,268 Q180,276 148,268 Z" fill="#f3e8e2"/>
+                                </g>
+
+                                <!-- LAYER 4: BOTTOMS -->
+                                <g id="layer-bottom"></g>
+
+                                <!-- LAYER 5: TOPS -->
+                                <g id="layer-top"></g>
+
+                                <!-- LAYER 6: FULL DRESSES & ABİYE -->
+                                <g id="layer-dress"></g>
+
+                                <!-- LAYER 7: FOOTWEAR -->
+                                <g id="layer-shoes"></g>
+
+                                <!-- LAYER 8: OUTERWEAR / COATS -->
+                                <g id="layer-coat"></g>
+
+                                <!-- LAYER 9: NECKLACE ("K" Pendant) & SCARF -->
+                                <g id="layer-necklace"></g>
+                                <g id="layer-scarf"></g>
+
+                                <!-- LAYER 10: SILA'S PORTRAIT HEAD & FACE -->
+                                <g id="layer-face">
+                                    <ellipse cx="144" cy="89" rx="4.5" ry="9" fill="#eab9a2"/>
+                                    <ellipse cx="216" cy="89" rx="4.5" ry="9" fill="#eab9a2"/>
+
+                                    <path d="M146,74 C146,48 161,37 180,37 C199,37 214,48 214,74 C214,97 203,116 188,123 C183,125.5 177,125.5 172,123 C157,116 146,97 146,74 Z" fill="url(#skinGrad)"/>
+
+                                    <ellipse cx="158" cy="93" rx="11" ry="6.5" fill="url(#blushGrad)"/>
+                                    <ellipse cx="202" cy="93" rx="11" ry="6.5" fill="url(#blushGrad)"/>
+
+                                    <path d="M153,72.5 Q163,68 173,71" stroke="#856544" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+                                    <path d="M207,72.5 Q197,68 187,71" stroke="#856544" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+
+                                    <!-- Eyes -->
+                                    <g>
+                                        <path d="M154,81.5 Q163,75 172,81.5 Q163,87 154,81.5 Z" fill="#ffffff"/>
+                                        <circle cx="163" cy="81.1" r="4.6" fill="url(#eyeIrisGrad)"/>
+                                        <circle cx="163" cy="81.1" r="2.1" fill="#111827"/>
+                                        <circle cx="161.5" cy="79.6" r="1.2" fill="#ffffff"/>
+                                        <circle cx="164.6" cy="82.3" r="0.6" fill="#ffffff" opacity="0.8"/>
+                                        <path d="M153,81.5 Q163,74.5 172.5,81.5" stroke="#2c1d18" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+                                        <path d="M154,81 L151.5,79 M157,78.7 L155.5,76.5" stroke="#2c1d18" stroke-width="1.1" stroke-linecap="round"/>
+                                    </g>
+                                    <g>
+                                        <path d="M188,81.5 Q197,75 206,81.5 Q197,87 188,81.5 Z" fill="#ffffff"/>
+                                        <circle cx="197" cy="81.1" r="4.6" fill="url(#eyeIrisGrad)"/>
+                                        <circle cx="197" cy="81.1" r="2.1" fill="#111827"/>
+                                        <circle cx="195.5" cy="79.6" r="1.2" fill="#ffffff"/>
+                                        <circle cx="198.6" cy="82.3" r="0.6" fill="#ffffff" opacity="0.8"/>
+                                        <path d="M187.5,81.5 Q197,74.5 207,81.5" stroke="#2c1d18" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+                                        <path d="M206,81 L208.5,79 M203,78.7 L204.5,76.5" stroke="#2c1d18" stroke-width="1.1" stroke-linecap="round"/>
+                                    </g>
+
+                                    <!-- Nose -->
+                                    <path d="M179,81.5 L177.5,93.5 Q180,95.5 183,94" stroke="#c9896e" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+                                    <ellipse cx="180" cy="93" rx="2.2" ry="1.2" fill="#ffffff" opacity="0.35"/>
+
+                                    <!-- Lips -->
+                                    <g id="dollLipsGroup">
+                                        <path id="lipUpper" d="M169,105.5 Q175,102 180,104 Q185,102 191,105.5 Q185,107 180,106.5 Q175,107 169,105.5 Z" fill="#b84a4e"/>
+                                        <path id="lipLower" d="M169,105.5 Q180,114 191,105.5 Q185,107.5 180,107 Q175,107.5 169,105.5 Z" fill="#cc5a5e"/>
+                                        <path d="M169.5,105.5 Q180,107.7 190.5,105.5" stroke="#7d2b30" stroke-width="0.9" fill="none" stroke-linecap="round"/>
+                                        <ellipse cx="180" cy="109.3" rx="4.5" ry="1.1" fill="#ffffff" opacity="0.35"/>
+                                    </g>
+                                </g>
+
+                                <!-- LAYER 11: EARRINGS -->
+                                <g id="layer-earrings"></g>
+
+                                <!-- LAYER 12: FRONT HAIR LOCKS -->
+                                <g id="layer-hair-front"></g>
+
+                                <!-- LAYER 13: HEADWEAR, GLASSES & HANDBAG -->
+                                <g id="layer-glasses"></g>
+                                <g id="layer-headgear"></g>
+                                <g id="layer-bag"></g>
+                            </svg>
+
+                            <!-- Stage Backdrop Selector -->
+                            <div class="absolute bottom-3 left-1/2 -translate-x-1/2 z-20 flex items-center gap-1.5 bg-velvet-950/85 backdrop-blur-md px-3 py-1.5 rounded-full border border-gold-400/35 shadow-lg">
+                                <button type="button" onclick="setBackdrop('winter')" title="Kış Masalı" class="w-6 h-6 rounded-full bg-sky-900 border border-gold-300/60 flex items-center justify-center text-[11px] hover:scale-110 transition">❄️</button>
+                                <button type="button" onclick="setBackdrop('ballroom')" title="Yılbaşı Gala Gecesi" class="w-6 h-6 rounded-full bg-rose-950 border border-gold-300/60 flex items-center justify-center text-[11px] hover:scale-110 transition">🎄</button>
+                                <button type="button" onclick="setBackdrop('chalet')" title="Şömine Başı Dağ Evi" class="w-6 h-6 rounded-full bg-amber-900 border border-gold-300/60 flex items-center justify-center text-[11px] hover:scale-110 transition">🔥</button>
+                                <button type="button" onclick="setBackdrop('paris')" title="Paris Gün Batımı" class="w-6 h-6 rounded-full bg-pink-900 border border-gold-300/60 flex items-center justify-center text-[11px] hover:scale-110 transition">🗼</button>
+                                <button type="button" onclick="setBackdrop('runway')" title="Moda Podyumu" class="w-6 h-6 rounded-full bg-indigo-950 border border-gold-300/60 flex items-center justify-center text-[11px] hover:scale-110 transition">✨</button>
+                            </div>
+                        </div>
+
+                        <!-- Active Outfit Info Pill -->
+                        <div id="activeItemLabel" class="mt-3 text-xs text-gold-300/90 bg-velvet-950/80 px-4 py-1.5 rounded-full border border-gold-400/20 text-center">
+                            Seçili Parça: <strong class="text-gold-200">Çiçekli Gömlek + Atlet</strong>
+                        </div>
+                    </div>
+
+                    <!-- RIGHT: WARDROBE CATEGORIES, GARMENT CARDS & 16-COLOR PALETTE (7 cols) -->
+                    <div class="lg:col-span-7 flex flex-col gap-4">
+                        
+                        <!-- Category Tabs -->
+                        <div class="flex gap-2 overflow-x-auto pb-1.5" id="wardrobeCategoryTabs"></div>
+
+                        <!-- Garments Grid -->
+                        <div class="bg-velvet-950/70 rounded-2xl border border-gold-400/20 p-3.5 sm:p-4">
+                            <div class="flex items-center justify-between mb-3">
+                                <span id="categoryTitleText" class="text-xs uppercase tracking-wider font-bold text-gold-300">Dış Giyim (Kaban & Mont)</span>
+                                <span class="text-[11px] text-gold-200/50">Vücut ve kol hatlarına tam uyumlu</span>
+                            </div>
+                            <div id="wardrobeItemsGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
+                        </div>
+
+                        <!-- 16-Color Rich Palette Customizer -->
+                        <div class="bg-velvet-950/70 rounded-2xl border border-gold-400/20 p-3.5 sm:p-4">
+                            <div class="flex items-center justify-between mb-3">
+                                <span id="colorPickerTitle" class="text-xs uppercase tracking-wider font-bold text-gold-300 flex items-center gap-1.5">
+                                    <i class="fa-solid fa-palette text-gold-400"></i> Renk Paleti (16 Renk)
+                                </span>
+                                <span id="selectedColorName" class="text-xs font-semibold text-gold-200">Bej</span>
+                            </div>
+                            <div id="colorSwatchesGrid" class="grid grid-cols-8 gap-2 sm:gap-2.5"></div>
+                        </div>
+
+                        <!-- Hair & Makeup Bar -->
+                        <div class="bg-velvet-950/70 rounded-2xl border border-gold-400/20 p-3.5 sm:p-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <span class="text-xs uppercase tracking-wider font-bold text-gold-300 block mb-2">
+                                    <i class="fa-solid fa-sparkles text-gold-400 mr-1"></i> Saç Rengi & Stili
+                                </span>
+                                <div class="flex flex-wrap gap-1.5 mb-2.5" id="hairStyleBtns"></div>
+                                <div class="flex items-center gap-2" id="hairColorSwatches"></div>
+                            </div>
+
+                            <div>
+                                <span class="text-xs uppercase tracking-wider font-bold text-gold-300 block mb-2">
+                                    <i class="fa-solid fa-kiss-wink-heart text-rose-400 mr-1"></i> Ruj Tonu
+                                </span>
+                                <div class="flex flex-wrap items-center gap-2 mt-2" id="lipColorSwatches"></div>
+                                <p class="text-[11px] text-gold-200/50 mt-2.5 italic">
+                                    * Gümüş "K" harfli kolye açık yaka kesimiyle her kombinde görünür.
+                                </p>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer with Secret Triple-Click Trigger ONLY -->
+        <footer class="mt-12 pt-6 border-t border-gold-400/10 flex items-center justify-center text-center text-xs sm:text-sm text-gold-200/60">
+            <p id="secretFooterTrigger" class="font-serif italic select-none cursor-default py-2 px-4 rounded-xl transition-colors active:text-gold-300">
+                © Güzel Aşkım Sıla’nın tüm hediyeleri saklıdır.
+            </p>
+        </footer>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toastBox" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 transform translate-y-4">
+        <div class="bg-velvet-800/95 backdrop-blur-md text-gold-200 border border-gold-400/40 px-5 py-3 rounded-2xl shadow-2xl flex items-center gap-3 text-sm font-medium max-w-xs sm:max-w-md text-center">
+            <i id="toastIcon" class="fa-solid fa-heart text-rose-400 text-base"></i>
+            <span id="toastMessage">Bu sürpriz için henüz erken, gününü bekle!</span>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 1: GIFT CLUE / SURPRISE REVEAL MODAL                            -->
+    <!-- ===================================================================== -->
+    <div id="giftModal" class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-velvet-950/85 backdrop-blur-sm transition-opacity duration-300">
+        <div class="relative w-full max-w-lg bg-gradient-to-b from-velvet-800 to-velvet-900 rounded-3xl gold-border-active p-6 sm:p-8 text-center shadow-2xl transform transition-all scale-95 opacity-0" id="giftModalContent">
+            <button type="button" onclick="closeGiftModal()" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-velvet-950/60 hover:bg-velvet-950 text-gold-300 flex items-center justify-center transition border border-gold-400/20">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+
+            <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-gradient-to-br from-gold-400 to-gold-600 text-velvet-950 flex items-center justify-center shadow-lg shadow-gold-500/20 animate-float">
+                <span id="modalDayNumber" class="font-serif text-3xl font-bold">1</span>
+            </div>
+
+            <div class="text-xs uppercase tracking-[0.2em] text-gold-400 font-semibold mb-1">
+                <span id="modalDateSubtitle">1 Aralık Sürprizi</span>
+            </div>
+
+            <h2 class="font-serif text-2xl sm:text-3xl font-bold text-gold-200 mb-5">
+                Bugünkü Hediyenin İpucu ❤️
+            </h2>
+
+            <div class="bg-velvet-950/75 border border-gold-400/30 rounded-2xl p-5 sm:p-6 mb-6 relative">
+                <i class="fa-solid fa-quote-left text-gold-500/25 text-2xl absolute top-3 left-4"></i>
+                <p id="modalClueText" class="text-gold-100 text-base sm:text-lg leading-relaxed font-medium whitespace-pre-line relative z-10"></p>
+                <i class="fa-solid fa-quote-right text-gold-500/25 text-2xl absolute bottom-3 right-4"></i>
+            </div>
+
+            <button type="button" onclick="confirmGiftAction()" class="w-full sm:w-auto px-8 py-3.5 rounded-2xl bg-gradient-to-r from-gold-400 to-gold-500 hover:from-gold-300 hover:to-gold-400 text-velvet-950 font-bold text-sm shadow-lg shadow-gold-500/20 transition transform active:scale-95">
+                <span id="modalActionBtnText">Hediyemi bulmaya gidiyorum!</span> <i class="fa-solid fa-heart ml-1.5 text-velvet-900"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 2: SECRET ADMIN PIN GATE                                        -->
+    <!-- ===================================================================== -->
+    <div id="pinModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-velvet-950/90 backdrop-blur-md">
+        <div class="w-full max-w-sm bg-velvet-900 rounded-3xl gold-border p-6 sm:p-7 text-center shadow-2xl">
+            <div class="w-12 h-12 mx-auto mb-3 rounded-full bg-gold-400/15 border border-gold-400/30 text-gold-300 flex items-center justify-center">
+                <i class="fa-solid fa-lock text-lg"></i>
+            </div>
+            <h3 class="font-serif text-xl font-bold text-gold-200">Gizli Düzenleme Paneli</h3>
+            <p class="text-xs text-gold-200/60 mt-1 mb-5">
+                İpuçlarını ve buton yazılarını düzenlemek için 4 haneli PIN kodunu gir.<br>
+                <span class="text-gold-400/80">(Varsayılan PIN: <strong>1234</strong> — içeriden değiştirebilirsin)</span>
+            </p>
+
+            <form onsubmit="verifyPin(event)" class="space-y-4">
+                <input type="password" id="pinInput" maxlength="8" inputmode="numeric" placeholder="••••"
+                    class="w-full text-center tracking-[0.5em] text-2xl font-bold bg-velvet-950 border border-gold-400/30 focus:border-gold-400 rounded-2xl py-3 px-4 text-gold-200 focus:outline-none">
+                
+                <p id="pinError" class="hidden text-xs text-rose-400 font-medium">Hatalı PIN kodu, tekrar dene.</p>
+
+                <div class="flex gap-2.5">
+                    <button type="button" onclick="closePinModal()" class="flex-1 py-2.5 rounded-xl bg-velvet-800 hover:bg-velvet-700 text-gold-200/80 text-sm font-medium transition">
+                        Vazgeç
+                    </button>
+                    <button type="submit" class="flex-1 py-2.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-velvet-950 text-sm font-bold transition">
+                        Giriş Yap
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 3: SECRET ADMIN / EDITOR PANEL                                  -->
+    <!-- ===================================================================== -->
+    <div id="adminModal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6 bg-velvet-950/95 backdrop-blur-md">
+        <div class="w-full max-w-4xl bg-velvet-900 rounded-3xl gold-border flex flex-col max-h-[92vh] shadow-2xl overflow-hidden">
+            <div class="p-4 sm:p-6 border-b border-gold-400/20 flex items-center justify-between bg-velvet-950/50">
+                <div>
+                    <h2 class="font-serif text-xl sm:text-2xl font-bold text-gold-300 flex items-center gap-2">
+                        <i class="fa-solid fa-wand-magic-sparkles text-gold-400"></i>
+                        Sürpriz, İpucu ve Buton Editörü
+                    </h2>
+                    <p class="text-xs text-gold-200/60 mt-0.5">Gün gün ipuçlarını düzenleyip tek tıkla WhatsApp'tan eşine gönderebilirsin.</p>
+                </div>
+                <button type="button" onclick="closeAdminPanel()" class="w-10 h-10 rounded-full bg-velvet-800 hover:bg-velvet-700 text-gold-200 flex items-center justify-center transition">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="p-4 sm:px-6 bg-velvet-800/40 border-b border-gold-400/15 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                <div class="bg-velvet-950/60 p-3 rounded-2xl border border-gold-400/15 flex flex-col justify-between">
+                    <label class="text-gold-300 font-semibold mb-1.5 block">Önizleme / Test Modu (Tüm Kilitleri Geçici Aç)</label>
+                    <label class="inline-flex items-center cursor-pointer mt-1">
+                        <input type="checkbox" id="adminPreviewToggle" class="sr-only peer">
+                        <div class="relative w-11 h-6 bg-velvet-800 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-gold-200 after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-gold-500"></div>
+                        <span class="ms-2.5 text-gold-200/80">Tüm 31 Günü Test İçin Aç</span>
+                    </label>
+                </div>
+
+                <div class="bg-velvet-950/60 p-3 rounded-2xl border border-gold-400/15 flex flex-col justify-between">
+                    <label class="text-gold-300 font-semibold mb-1.5 block">Yeni 4 Haneli PIN Belirle</label>
+                    <input type="text" id="adminNewPin" maxlength="8" placeholder="Yeni PIN" class="bg-velvet-900 border border-gold-400/30 rounded-xl px-3 py-1.5 text-gold-100 focus:outline-none">
+                </div>
+            </div>
+
+            <div id="adminDaysList" class="p-4 sm:p-6 overflow-y-auto space-y-3.5 flex-grow"></div>
+
+            <div class="p-4 sm:px-6 border-t border-gold-400/20 bg-velvet-950/70 flex flex-wrap items-center justify-between gap-2.5">
+                <div class="flex flex-wrap items-center gap-2">
+                    <button type="button" onclick="sendViaWhatsApp()" class="px-3.5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow-lg transition flex items-center gap-1.5">
+                        <i class="fa-brands fa-whatsapp text-sm"></i> WhatsApp'tan Eşime Gönder
+                    </button>
+                    <button type="button" onclick="copyShareableLink()" class="px-3.5 py-2.5 rounded-xl bg-velvet-800 hover:bg-velvet-700 text-gold-200 border border-gold-400/35 text-xs font-semibold transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-link text-gold-400"></i> Güncel Linki Kopyala
+                    </button>
+                    <button type="button" onclick="resetOpenedDoors()" class="px-3 py-2.5 rounded-xl bg-rose-950/80 hover:bg-rose-900 text-rose-200 border border-rose-500/30 text-xs font-medium transition">
+                        <i class="fa-solid fa-rotate-left mr-1"></i> Açılanları Sıfırla
+                    </button>
+                </div>
+
+                <div class="flex items-center gap-2 ml-auto">
+                    <button type="button" onclick="closeAdminPanel()" class="px-4 py-2.5 rounded-xl bg-velvet-800 hover:bg-velvet-700 text-gold-200 text-xs sm:text-sm font-medium transition">
+                        İptal
+                    </button>
+                    <button type="button" onclick="saveAdminChanges()" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-gold-400 to-gold-500 hover:from-gold-300 hover:to-gold-400 text-velvet-950 text-xs sm:text-sm font-bold shadow-lg transition">
+                        <i class="fa-solid fa-check mr-1.5"></i> Kaydet
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // =========================================================================
+        // 1. SERVER-TIME LOCK ENGINE (ANTI-CHEAT: NEVER USES DEVICE CLOCK)
+        // =========================================================================
+        const serverClockState = {
+            verified: false,
+            syncing: true,
+            baseUtcMs: 0,
+            basePerfMs: 0,
+            source: ''
+        };
+
+        // Istanbul is permanently UTC+3 (no DST since 2016)
+        const ISTANBUL_OFFSET_MS = 3 * 60 * 60 * 1000;
+
+        async function fetchWithTimeout(url, options = {}, timeoutMs = 6000) {
+            const controller = new AbortController();
+            const timer = setTimeout(() => controller.abort(), timeoutMs);
+            try {
+                const res = await fetch(url, { ...options, signal: controller.signal, cache: 'no-store' });
+                clearTimeout(timer);
+                return res;
+            } catch (err) {
+                clearTimeout(timer);
+                throw err;
+            }
+        }
+
+        async function syncServerTime() {
+            serverClockState.syncing = true;
+            updateServerBannerUI();
+
+            // Provider 1: worldtimeapi.org
+            try {
+                const res = await fetchWithTimeout('https://worldtimeapi.org/api/timezone/Europe/Istanbul');
+                if (res.ok) {
+                    const data = await res.json();
+                    if (data && data.unixtime) {
+                        serverClockState.baseUtcMs = data.unixtime * 1000;
+                        serverClockState.basePerfMs = performance.now();
+                        serverClockState.verified = true;
+                        serverClockState.syncing = false;
+                        serverClockState.source = 'worldtimeapi';
+                        onServerTimeVerified();
+                        return true;
+                    }
+                }
+            } catch (e) { /* Fallback to next provider */ }
+
+            // Provider 2: timeapi.io
+            try {
+                const res = await fetchWithTimeout('https://timeapi.io/api/Time/current/zone?timeZone=Europe/Istanbul');
+                if (res.ok) {
+                    const data = await res.json();
+                    if (data && data.dateTime) {
+                        // dateTime is Istanbul local ISO string without offset; append +03:00
+                        const parsedMs = Date.parse(data.dateTime + '+03:00');
+                        if (!isNaN(parsedMs)) {
+                            serverClockState.baseUtcMs = parsedMs;
+                            serverClockState.basePerfMs = performance.now();
+                            serverClockState.verified = true;
+                            serverClockState.syncing = false;
+                            serverClockState.source = 'timeapi';
+                            onServerTimeVerified();
+                            return true;
+                        }
+                    }
+                }
+            } catch (e) { /* Fallback to next provider */ }
+
+            // Provider 3: Reliable HTTPS Date response header (Cloudflare / jsDelivr CDN)
+            const headerEndpoints = [
+                'https://www.cloudflare.com/cdn-cgi/trace',
+                'https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/package.json'
+            ];
+            for (const endpoint of headerEndpoints) {
+                try {
+                    const res = await fetchWithTimeout(endpoint, { method: 'HEAD' });
+                    const dateHeader = res.headers.get('date');
+                    if (dateHeader) {
+                        const headerUtcMs = Date.parse(dateHeader);
+                        if (!isNaN(headerUtcMs)) {
+                            serverClockState.baseUtcMs = headerUtcMs;
+                            serverClockState.basePerfMs = performance.now();
+                            serverClockState.verified = true;
+                            serverClockState.syncing = false;
+                            serverClockState.source = 'https-header';
+                            onServerTimeVerified();
+                            return true;
+                        }
+                    }
+                } catch (e) { /* Try next endpoint */ }
+            }
+
+            // All network time sources failed (offline / airplane mode)
+            serverClockState.verified = false;
+            serverClockState.syncing = false;
+            updateServerBannerUI();
+            renderCalendar();
+            updateCountdown();
+            return false;
+        }
+
+        function retryServerTimeSync() {
+            showToast('Gerçek zaman sunucusuna bağlanılıyor...');
+            syncServerTime().then(ok => {
+                if (ok) {
+                    showToast('Gerçek Türkiye saati doğrulandı! ✨');
+                }
+            });
+        }
+
+        function onServerTimeVerified() {
+            updateServerBannerUI();
+            renderCalendar();
+            updateCountdown();
+        }
+
+        function updateServerBannerUI() {
+            const banner = document.getElementById('serverTimeBanner');
+            const bannerText = document.getElementById('serverTimeBannerText');
+
+            if (serverClockState.verified) {
+                banner.classList.add('hidden');
+            } else if (serverClockState.syncing) {
+                banner.classList.remove('hidden');
+                bannerText.textContent = 'Gerçek zaman doğrulanıyor, lütfen bekleyin...';
+            } else {
+                banner.classList.remove('hidden');
+                bannerText.textContent = 'Gerçek zaman doğrulanıyor, lütfen internet bağlantınızı kontrol edin.';
+            }
+        }
+
+        // Returns verified Istanbul time components using monotonic performance.now()
+        function getVerifiedIstanbulNow() {
+            if (!serverClockState.verified) return null;
+            const elapsedMs = performance.now() - serverClockState.basePerfMs;
+            const currentUtcMs = serverClockState.baseUtcMs + elapsedMs;
+            const istanbulShifted = new Date(currentUtcMs + ISTANBUL_OFFSET_MS);
+
+            return {
+                utcMs: currentUtcMs,
+                year: istanbulShifted.getUTCFullYear(),
+                month: istanbulShifted.getUTCMonth(), // 0-indexed (11 = December)
+                day: istanbulShifted.getUTCDate(),
+                hours: istanbulShifted.getUTCHours(),
+                minutes: istanbulShifted.getUTCMinutes(),
+                seconds: istanbulShifted.getUTCSeconds()
+            };
+        }
+
+        // =========================================================================
+        // 2. ADVENT CALENDAR STATE & DEFAULT CLUES / BUTTON TEXTS (1 - 31 DECEMBER)
+        // =========================================================================
+        const STORAGE_KEY = 'birtanecik_esim_advent_31_v6';
+        const TOTAL_DAYS = 31;
+        const DEFAULT_BTN_TEXT = 'Hediyemi bulmaya gidiyorum!';
+
+        const DEFAULT_CLUES = {
+            1: "Aralık ayının ilk sürprizi! Sabah kahveni hazırlarken en sevdiğin kupanın içine bakmayı unutma... ☕❤️",
+            2: "Bugünkü hediyen yastığının hemen altında seni bekliyor. İyi ki varsın sevgilim! 🛏️✨",
+            3: "Dışarı çıkarken giydiğin montunun sağ cebini bir kontrol et bakalım neler varmış? 🧥🎁",
+            4: "Mutfakta çikolata ve atıştırmalıkların durduğu dolabın en arka köşesine saklandım! 🍫",
+            5: "Bugün senin için küçük bir bakım sürprizi var: Banyo dolabındaki aynanın arkasına bak 💄✨",
+            6: "Kitaplığında en sevdiğin romanın tam ortasında sana özel bir not ve sürpriz gizli 📖❤️",
+            7: "Hafta sonu keyfi! Bu akşamki film seçimi ve atıştırmalıklar tamamen benden. Kumandanın yanına bak 🎬🍿",
+            8: "Çalışma masandaki kalemliğin ya da defterinin arasına küçük bir mutluluk bıraktım 🖊️💌",
+            9: "Bugünkü sürpriz biraz soğukta bekliyor: Buzdolabının yumurtalık bölmesine göz at! ❄️😄",
+            10: "Ayakkabılığın en üst rafında, kışlık botlarının yanında küçük bir paket var 👢🎁",
+            11: "Akşam yemeği bugün benden! Mutfak tezgahındaki baharatlıkların arkasındaki ipucunu al 🍝❤️",
+            12: "Takı kutunun içinde bugün senin olmayan ama sana çok yakışacak yeni bir şey var 💍✨",
+            13: "Salondaki koltuğun kırlentlerinden birinin arkasına saklandım, bulabilecek misin? 🛋️",
+            14: "Bugün 15 dakikalık kesintisiz omuz ve sırt masajı kazandın! Kuponun cüzdanının içinde 💆‍♀️❤️",
+            15: "Aralık ayının yarısına geldik! Çay kutusunun içine bak, bugün içini ısıtacak bir şey var 🍵",
+            16: "Arabanın torpido gözünde veya çantanın küçük fermuarlı cebinde seni bekleyen bir sürpriz var 👜",
+            17: "Gardırobunda en sevdiğin kazağının katlı durduğu yerin arasına bir göz at 🧶🎁",
+            18: "Buzdolabının sebzelik çekmecesinde bugün sebze değil, tatlı bir sürpriz var! 🍓🍫",
+            19: "Gece lambasının hemen yanındaki çekmecede senin için küçük bir not ve hediye duruyor 🕯️",
+            20: "Mutfak masasının altındaki sandalyelerden birinin altına bantlanmış gizli bir zarf var! 🕵️‍♀️💌",
+            21: "En uzun gecede en güzel dileklerim seninle... Yorganının ayak ucuna doğru bir bak 🌙✨",
+            22: "Diş fırçalarının durduğu bardağın yanında bugünün küçük sürprizi seni bekliyor 🪥🎁",
+            23: "Yılbaşı haftasına girdik! Çamaşır makinesinin üzerindeki sepette bugünün hediyesi gizli 🧺❤️",
+            24: "Noel gecesi sürprizi! Yatağın başucundaki komodinin çekmecesine senin için küçük bir mutluluk bıraktım 🎄✨",
+            25: "Sürprizler yılbaşına kadar devam ediyor! Sabah kahvaltısı bugün yatakta, tepsinin yanındaki zarfa bak 🥐☕",
+            26: "Evdeki en büyük saksının kenarında küçük bir paket saklı 🌱🎁",
+            27: "Cüzdanının bozuk para gözünde sana özel minik bir sürpriz var 👛❤️",
+            28: "Fırının içinde (tabii ki kapalıyken!) bugünün gizli paketini bulabilirsin 🍰😄",
+            29: "Yılın son günlerine yaklaşırken: Parfümlerinin arasına yeni bir koku/sürpriz karıştı ✨",
+            30: "Televizyon ünitesinin sol çekmecesinde yarın geceye hazırlık hediyen bekliyor 🥂",
+            31: "Ve büyük final! Yeni yıla seninle girmek hayatımın en güzel hediyesi! Gardırobun en üst rafındaki büyük kutu senin. Nice mutlu yıllarımıza güzel aşkım Sıla! 🎆❤️🥂"
+        };
+
+        const DEFAULT_BTN_TEXTS = {};
+        for (let d = 1; d <= TOTAL_DAYS; d++) {
+            DEFAULT_BTN_TEXTS[d] = DEFAULT_BTN_TEXT;
+        }
+
+        let appState = {
+            pin: '1234',
+            previewMode: false,
+            clues: { ...DEFAULT_CLUES },
+            btnTexts: { ...DEFAULT_BTN_TEXTS },
+            openedDays: []
+        };
+
+        let timerMode = 'newYear';
+        let activeModalDay = 1;
+
+        // =========================================================================
+        // 3. TAB SWITCHING
+        // =========================================================================
+        function switchMainTab(tab) {
+            const calView = document.getElementById('calendarView');
+            const gameView = document.getElementById('gameView');
+            const calBtn = document.getElementById('tabCalendarBtn');
+            const gameBtn = document.getElementById('tabGameBtn');
+
+            const activeClasses = ['bg-gradient-to-r', 'from-gold-400', 'to-gold-500', 'text-velvet-950', 'font-bold', 'shadow-md'];
+            const inactiveClasses = ['text-gold-200/80', 'hover:text-gold-200', 'font-semibold'];
+
+            if (tab === 'calendar') {
+                calView.classList.remove('hidden');
+                gameView.classList.add('hidden');
+                calBtn.classList.add(...activeClasses);
+                calBtn.classList.remove(...inactiveClasses);
+                gameBtn.classList.remove(...activeClasses);
+                gameBtn.classList.add(...inactiveClasses);
+            } else {
+                calView.classList.add('hidden');
+                gameView.classList.remove('hidden');
+                gameBtn.classList.add(...activeClasses);
+                gameBtn.classList.remove(...inactiveClasses);
+                calBtn.classList.remove(...activeClasses);
+                calBtn.classList.add(...inactiveClasses);
+                renderDoll();
+            }
+        }
+
+        // =========================================================================
+        // 4. APP INIT & URL HASH SYNC (PRESERVING LOCAL OPENED DOORS)
+        // =========================================================================
+        function encodeDataBase64(payloadObj) {
+            const jsonStr = JSON.stringify(payloadObj);
+            const utf8Bytes = new TextEncoder().encode(jsonStr);
+            let binary = '';
+            for (let i = 0; i < utf8Bytes.length; i++) {
+                binary += String.fromCharCode(utf8Bytes[i]);
+            }
+            return btoa(binary);
+        }
+
+        function decodeDataBase64(base64Str) {
+            const binary = atob(base64Str);
+            const bytes = new Uint8Array(binary.length);
+            for (let i = 0; i < binary.length; i++) {
+                bytes[i] = binary.charCodeAt(i);
+            }
+            const jsonStr = new TextDecoder().decode(bytes);
+            return JSON.parse(jsonStr);
+        }
+
+        function initApp() {
+            loadState();
+            renderCalendar();
+            updateCountdown();
+            setInterval(updateCountdown, 1000);
+            initSnowfall();
+            setupSecretFooterTrigger();
+            initDressUpGame();
+
+            // Verify real Istanbul server time on load
+            syncServerTime();
+
+            // Re-sync when device comes back online or tab becomes visible
+            window.addEventListener('online', () => syncServerTime());
+            document.addEventListener('visibilitychange', () => {
+                if (document.visibilityState === 'visible') {
+                    syncServerTime();
+                }
+            });
+        }
+
+        function loadState() {
+            try {
+                // First load existing local storage so wife's openedDays are never overwritten
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    appState = {
+                        ...appState,
+                        ...parsed,
+                        clues: { ...DEFAULT_CLUES, ...(parsed.clues || {}) },
+                        btnTexts: { ...DEFAULT_BTN_TEXTS, ...(parsed.btnTexts || {}) },
+                        openedDays: Array.isArray(parsed.openedDays) ? parsed.openedDays : []
+                    };
+                }
+
+                // Check for updated clues/button texts in URL hash (#data=...) or query (?data=...)
+                let encodedData = null;
+                if (window.location.hash && window.location.hash.startsWith('#data=')) {
+                    encodedData = window.location.hash.replace('#data=', '');
+                } else {
+                    const urlParams = new URLSearchParams(window.location.search);
+                    if (urlParams.has('data')) {
+                        encodedData = urlParams.get('data');
+                    }
+                }
+
+                if (encodedData) {
+                    const decoded = decodeDataBase64(encodedData);
+                    if (decoded && decoded.clues) {
+                        appState = {
+                            ...appState,
+                            pin: decoded.pin || appState.pin,
+                            previewMode: false,
+                            clues: { ...DEFAULT_CLUES, ...decoded.clues },
+                            btnTexts: { ...DEFAULT_BTN_TEXTS, ...(decoded.btnTexts || {}) }
+                            // openedDays intentionally kept intact from localStorage
+                        };
+                        saveState();
+                        history.replaceState(null, '', window.location.pathname);
+                    }
+                }
+            } catch (e) {
+                console.error("Veri yükleme hatası:", e);
+            }
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+            } catch (e) {
+                console.error("Veri kaydetme hatası:", e);
+            }
+        }
+
+        function setupSecretFooterTrigger() {
+            const footerEl = document.getElementById('secretFooterTrigger');
+            let clickCount = 0;
+            let clickTimer = null;
+
+            footerEl.addEventListener('click', () => {
+                clickCount++;
+                clearTimeout(clickTimer);
+                if (clickCount >= 3) {
+                    clickCount = 0;
+                    openPinModal();
+                } else {
+                    clickTimer = setTimeout(() => {
+                        clickCount = 0;
+                    }, 1500);
+                }
+            });
+        }
+
+        // =========================================================================
+        // 5. SERVER-LOCKED CALENDAR LOGIC
+        // =========================================================================
+        function getCurrentDecemberStatus() {
+            const istNow = getVerifiedIstanbulNow();
+            const dateDisplayEl = document.getElementById('todayDateDisplay');
+
+            if (!istNow) {
+                dateDisplayEl.innerHTML = `<i class="fa-solid fa-shield-halved mr-1 text-rose-400"></i> Zaman doğrulanıyor...`;
+                return { verified: false, month: -1, day: 0, maxUnlockedDay: 0 };
+            }
+
+            const monthNames = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"];
+            dateDisplayEl.innerHTML = `<i class="fa-solid fa-shield-check mr-1 text-emerald-400"></i> Doğrulanmış Tarih: ${istNow.day} ${monthNames[istNow.month]} ${istNow.year}`;
+
+            let maxUnlockedDay = 0;
+            if (istNow.month === 11) {
+                maxUnlockedDay = istNow.day;
+            } else if (istNow.year > 2026 || (istNow.year === 2026 && istNow.month > 11)) {
+                maxUnlockedDay = 31;
+            }
+
+            return { verified: true, month: istNow.month, day: istNow.day, maxUnlockedDay };
+        }
+
+        function isDoorUnlocked(doorNumber) {
+            if (appState.previewMode) return true;
+            const status = getCurrentDecemberStatus();
+            if (!status.verified) return false;
+            return doorNumber <= status.maxUnlockedDay;
+        }
+
+        function isTodayDoor(doorNumber) {
+            const status = getCurrentDecemberStatus();
+            if (!status.verified) return false;
+            return status.month === 11 && status.day === doorNumber;
+        }
+
+        function renderCalendar() {
+            const grid = document.getElementById('calendarGrid');
+            grid.innerHTML = '';
+
+            const previewBanner = document.getElementById('previewBanner');
+            if (appState.previewMode) {
+                previewBanner.classList.remove('hidden');
+            } else {
+                previewBanner.classList.add('hidden');
+            }
+
+            const openedValidCount = appState.openedDays.filter(d => d >= 1 && d <= TOTAL_DAYS).length;
+            document.getElementById('openedCountDisplay').innerHTML = `<i class="fa-solid fa-gift mr-1 text-gold-400"></i> Açılan: ${openedValidCount} / ${TOTAL_DAYS}`;
+
+            const festiveIcons = [
+                'fa-gift', 'fa-heart', 'fa-snowflake', 'fa-star', 'fa-candy-cane',
+                'fa-mug-hot', 'fa-bell', 'fa-tree', 'fa-sparkles', 'fa-ribbon'
+            ];
+
+            for (let day = 1; day <= TOTAL_DAYS; day++) {
+                const unlocked = isDoorUnlocked(day);
+                const opened = appState.openedDays.includes(day);
+                const isToday = isTodayDoor(day);
+                const iconClass = festiveIcons[(day - 1) % festiveIcons.length];
+
+                const cardWrapper = document.createElement('div');
+                cardWrapper.className = 'door-container aspect-square';
+
+                const card = document.createElement('button');
+                card.id = `door-${day}`;
+                card.type = 'button';
+                card.onclick = () => handleDoorClick(day);
+
+                let cardClasses = 'door-card snow-cap rounded-3xl p-4 flex flex-col items-center justify-between text-center focus:outline-none relative overflow-hidden ';
+
+                if (opened && unlocked) {
+                    cardClasses += 'bg-gradient-to-br from-velvet-800/90 to-velvet-950/95 gold-border-active text-gold-200';
+                } else if (unlocked) {
+                    cardClasses += 'bg-gradient-to-br from-velvet-700 to-velvet-900 gold-border-active text-gold-200 cursor-pointer ';
+                    if (isToday) {
+                        cardClasses += 'ring-2 ring-gold-300/70 ';
+                    }
+                } else {
+                    cardClasses += 'bg-velvet-950/65 gold-border text-gold-200/45 cursor-not-allowed hover:border-gold-400/40';
+                }
+
+                card.className = cardClasses;
+
+                let topBadgeHTML = '';
+                if (opened && unlocked) {
+                    topBadgeHTML = `<span class="text-[10px] uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-gold-400/20 text-gold-300 border border-gold-400/30 font-semibold"><i class="fa-solid fa-circle-check mr-1"></i>Açıldı</span>`;
+                } else if (isToday) {
+                    topBadgeHTML = `<span class="text-[10px] uppercase tracking-wider px-2.5 py-0.5 rounded-full shimmer-bg text-gold-200 border border-gold-300/50 font-bold">Bugünün Sürprizi</span>`;
+                } else if (unlocked) {
+                    topBadgeHTML = `<span class="text-[10px] uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-200 border border-emerald-400/30 font-medium">Hazır</span>`;
+                } else {
+                    topBadgeHTML = `<span class="text-[11px] text-gold-300/40"><i class="fa-solid fa-lock"></i></span>`;
+                }
+
+                const numberHTML = `
+                    <div class="my-auto flex flex-col items-center">
+                        <span class="font-serif text-3xl sm:text-4xl font-bold ${unlocked ? 'text-gold-300 drop-shadow' : 'text-gold-200/40'}">
+                            ${day}
+                        </span>
+                        <span class="text-[11px] tracking-widest uppercase mt-0.5 ${unlocked ? 'text-gold-200/75' : 'text-gold-200/30'}">
+                            Aralık
+                        </span>
+                    </div>
+                `;
+
+                let bottomHTML = '';
+                if (opened && unlocked) {
+                    bottomHTML = `<span class="text-[11px] text-gold-300/80 flex items-center gap-1"><i class="fa-solid ${iconClass} text-gold-400"></i> İpucunu Gör</span>`;
+                } else if (unlocked) {
+                    bottomHTML = `<span class="text-[11px] text-gold-200 font-medium flex items-center gap-1.5 animate-pulse"><i class="fa-solid fa-gift text-gold-400"></i> Dokun & Aç</span>`;
+                } else {
+                    bottomHTML = `<i class="fa-solid ${iconClass} text-xs text-gold-200/20"></i>`;
+                }
+
+                card.innerHTML = `
+                    <div class="w-full flex justify-center">${topBadgeHTML}</div>
+                    ${numberHTML}
+                    <div class="w-full flex justify-center">${bottomHTML}</div>
+                `;
+
+                cardWrapper.appendChild(card);
+                grid.appendChild(cardWrapper);
+            }
+        }
+
+        function handleDoorClick(day) {
+            const cardEl = document.getElementById(`door-${day}`);
+
+            if (!appState.previewMode && !serverClockState.verified) {
+                cardEl.classList.remove('shake-door');
+                void cardEl.offsetWidth;
+                cardEl.classList.add('shake-door');
+                showToast('Gerçek zaman doğrulanıyor, lütfen internet bağlantınızı kontrol edin.');
+                syncServerTime();
+                return;
+            }
+
+            if (!isDoorUnlocked(day)) {
+                cardEl.classList.remove('shake-door');
+                void cardEl.offsetWidth;
+                cardEl.classList.add('shake-door');
+                showToast('Bu sürpriz için henüz erken, gününü bekle!');
+                return;
+            }
+
+            openGiftModal(day);
+        }
+
+        function openGiftModal(day) {
+            activeModalDay = day;
+            const modal = document.getElementById('giftModal');
+            const content = document.getElementById('giftModalContent');
+
+            document.getElementById('modalDayNumber').textContent = day;
+            document.getElementById('modalDateSubtitle').textContent = `${day} Aralık Sürprizi`;
+            document.getElementById('modalClueText').textContent = appState.clues[day] || "Bugünkü sürprizin için kalbimin sesini dinle ❤️";
+
+            const customBtnText = (appState.btnTexts && appState.btnTexts[day] && appState.btnTexts[day].trim())
+                ? appState.btnTexts[day].trim()
+                : DEFAULT_BTN_TEXT;
+            document.getElementById('modalActionBtnText').textContent = customBtnText;
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+
+            requestAnimationFrame(() => {
+                content.classList.remove('scale-95', 'opacity-0');
+                content.classList.add('scale-100', 'opacity-100');
+            });
+        }
+
+        function confirmGiftAction() {
+            if (!appState.openedDays.includes(activeModalDay)) {
+                appState.openedDays.push(activeModalDay);
+                saveState();
+                renderCalendar();
+            }
+            triggerCelebration();
+            closeGiftModal();
+        }
+
+        function closeGiftModal() {
+            const modal = document.getElementById('giftModal');
+            const content = document.getElementById('giftModalContent');
+
+            content.classList.remove('scale-100', 'opacity-100');
+            content.classList.add('scale-95', 'opacity-0');
+
+            setTimeout(() => {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }, 200);
+        }
+
+        function triggerCelebration() {
+            if (typeof confetti === 'function') {
+                confetti({
+                    particleCount: 75,
+                    spread: 70,
+                    origin: { y: 0.6 },
+                    colors: ['#f9e9c2', '#e0bb5e', '#e11d48', '#ffffff']
+                });
+            }
+        }
+
+        function toggleTimerMode() {
+            timerMode = timerMode === 'newYear' ? 'nextDoor' : 'newYear';
+            const labelEl = document.getElementById('countdownLabel');
+            const btnTextEl = document.getElementById('timerModeText');
+
+            if (timerMode === 'newYear') {
+                labelEl.innerHTML = `<i class="fa-solid fa-champagne-glasses text-gold-400"></i><span>31 Aralık Gece Yarısına (Yeni Yıla) Kalan Süre</span>`;
+                btnTextEl.textContent = 'Sonraki Kutuyu Göster';
+            } else {
+                labelEl.innerHTML = `<i class="fa-regular fa-clock text-gold-400"></i><span>Bir Sonraki Sürprize Kalan Süre (İstanbul Saati)</span>`;
+                btnTextEl.textContent = 'Yılbaşı Sayacını Göster';
+            }
+            updateCountdown();
+        }
+
+        function updateCountdown() {
+            const istNow = getVerifiedIstanbulNow();
+            if (!istNow) {
+                document.getElementById('cd-days').textContent = '--';
+                document.getElementById('cd-hours').textContent = '--';
+                document.getElementById('cd-minutes').textContent = '--';
+                document.getElementById('cd-seconds').textContent = '--';
+                return;
+            }
+
+            let targetUtcMs;
+            if (timerMode === 'newYear') {
+                // December 31, 2026 23:59:59 Istanbul time (UTC+3) = 20:59:59 UTC
+                targetUtcMs = Date.UTC(2026, 11, 31, 20, 59, 59);
+                if (istNow.utcMs > targetUtcMs) {
+                    targetUtcMs = Date.UTC(istNow.year, 11, 31, 20, 59, 59);
+                }
+            } else {
+                // Next midnight in Istanbul (UTC+3)
+                targetUtcMs = Date.UTC(istNow.year, istNow.month, istNow.day + 1, 0, 0, 0) - ISTANBUL_OFFSET_MS;
+            }
+
+            const diff = Math.max(0, targetUtcMs - istNow.utcMs);
+
+            const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+            const minutes = Math.floor((diff / 1000 / 60) % 60);
+            const seconds = Math.floor((diff / 1000) % 60);
+
+            document.getElementById('cd-days').textContent = String(days).padStart(2, '0');
+            document.getElementById('cd-hours').textContent = String(hours).padStart(2, '0');
+            document.getElementById('cd-minutes').textContent = String(minutes).padStart(2, '0');
+            document.getElementById('cd-seconds').textContent = String(seconds).padStart(2, '0');
+        }
+
+        // =========================================================================
+        // 6. SECRET ADMIN PANEL & ONE-TAP WHATSAPP / LINK SHARING
+        // =========================================================================
+        function openPinModal() {
+            const modal = document.getElementById('pinModal');
+            const input = document.getElementById('pinInput');
+            const err = document.getElementById('pinError');
+
+            err.classList.add('hidden');
+            input.value = '';
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            setTimeout(() => input.focus(), 100);
+        }
+
+        function closePinModal() {
+            const modal = document.getElementById('pinModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function verifyPin(e) {
+            e.preventDefault();
+            const entered = document.getElementById('pinInput').value.trim();
+            if (entered === appState.pin) {
+                closePinModal();
+                openAdminPanelDirect();
+            } else {
+                document.getElementById('pinError').classList.remove('hidden');
+            }
+        }
+
+        function openAdminPanelDirect() {
+            const modal = document.getElementById('adminModal');
+            const list = document.getElementById('adminDaysList');
+            document.getElementById('adminPreviewToggle').checked = appState.previewMode;
+            document.getElementById('adminNewPin').value = appState.pin;
+
+            list.innerHTML = '';
+            for (let day = 1; day <= TOTAL_DAYS; day++) {
+                const currentClue = appState.clues[day] || '';
+                const currentBtnText = (appState.btnTexts && appState.btnTexts[day]) ? appState.btnTexts[day] : DEFAULT_BTN_TEXT;
+
+                const row = document.createElement('div');
+                row.className = 'bg-velvet-950/80 p-4 rounded-2xl border border-gold-400/25 flex flex-col gap-3';
+                row.innerHTML = `
+                    <div class="flex items-center justify-between border-b border-gold-400/10 pb-2">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-8 h-8 rounded-xl bg-gold-400/20 text-gold-300 font-serif font-bold flex items-center justify-center text-sm border border-gold-400/30">${day}</span>
+                            <span class="text-sm font-bold text-gold-200">${day} Aralık Sürprizi</span>
+                        </div>
+                        <span class="text-[11px] text-gold-200/45">İpucu & Buton Metni</span>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+                        <div class="md:col-span-8">
+                            <label class="text-[11px] font-semibold text-gold-300/80 block mb-1">
+                                <i class="fa-solid fa-map-pin mr-1 text-gold-400"></i> Saklama Yeri İpucu
+                            </label>
+                            <textarea id="clue-input-${day}" rows="2"
+                                placeholder="${day} Aralık hediyesini nereye sakladın?"
+                                class="w-full bg-velvet-900/90 border border-gold-400/25 focus:border-gold-400 rounded-xl px-3.5 py-2 text-sm text-gold-100 placeholder-gold-200/30 focus:outline-none resize-y">${escapeHtml(currentClue)}</textarea>
+                        </div>
+
+                        <div class="md:col-span-4 flex flex-col justify-between">
+                            <label class="text-[11px] font-semibold text-gold-300/80 block mb-1">
+                                <i class="fa-solid fa-hand-pointer mr-1 text-gold-400"></i> Buton Yazısı
+                            </label>
+                            <input type="text" id="btn-input-${day}" value="${escapeHtml(currentBtnText)}"
+                                placeholder="Hediyemi bulmaya gidiyorum!"
+                                class="w-full bg-velvet-900/90 border border-gold-400/25 focus:border-gold-400 rounded-xl px-3.5 py-2.5 text-sm text-gold-100 placeholder-gold-200/30 focus:outline-none">
+                        </div>
+                    </div>
+                `;
+                list.appendChild(row);
+            }
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeAdminPanel() {
+            const modal = document.getElementById('adminModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function collectAdminInputs() {
+            const newPin = document.getElementById('adminNewPin').value.trim();
+            if (newPin.length >= 4) {
+                appState.pin = newPin;
+            }
+            appState.previewMode = document.getElementById('adminPreviewToggle').checked;
+
+            for (let day = 1; day <= TOTAL_DAYS; day++) {
+                const clueInp = document.getElementById(`clue-input-${day}`);
+                const btnInp = document.getElementById(`btn-input-${day}`);
+                if (clueInp) {
+                    appState.clues[day] = clueInp.value.trim();
+                }
+                if (btnInp) {
+                    const bVal = btnInp.value.trim();
+                    appState.btnTexts[day] = bVal || DEFAULT_BTN_TEXT;
+                }
+            }
+        }
+
+        function buildShareableUrl() {
+            collectAdminInputs();
+            saveState();
+
+            const compactBtnTexts = {};
+            for (let day = 1; day <= TOTAL_DAYS; day++) {
+                if (appState.btnTexts[day] && appState.btnTexts[day] !== DEFAULT_BTN_TEXT) {
+                    compactBtnTexts[day] = appState.btnTexts[day];
+                }
+            }
+
+            const payload = {
+                pin: appState.pin,
+                clues: appState.clues,
+                btnTexts: compactBtnTexts
+            };
+            const encoded = encodeDataBase64(payload);
+            const baseUrl = window.location.origin + window.location.pathname;
+            return `${baseUrl}#data=${encoded}`;
+        }
+
+        function saveAdminChanges() {
+            collectAdminInputs();
+            saveState();
+            renderCalendar();
+            closeAdminPanel();
+            showToast('Tüm sürpriz ipuçları ve buton yazıları kaydedildi! ❤️');
+        }
+
+        function resetOpenedDoors() {
+            appState.openedDays = [];
+            saveState();
+            renderCalendar();
+            showToast('Açılan tüm kutular sıfırlandı.');
+        }
+
+        function copyShareableLink() {
+            const shareUrl = buildShareableUrl();
+            const tempInput = document.createElement('textarea');
+            tempInput.value = shareUrl;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+
+            showToast('Güncel link kopyalandı! Eşine yapıştırıp gönderebilirsin 💌');
+        }
+
+        function sendViaWhatsApp() {
+            const shareUrl = buildShareableUrl();
+            const message = `Güzel aşkım Sıla, Advent Calendar'ında senin için yeni bir sürpriz güncelledim! ❤️🎄✨\n${shareUrl}`;
+            const waUrl = `https://wa.me/?text=${encodeURIComponent(message)}`;
+            window.open(waUrl, '_blank', 'noopener,noreferrer');
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // =========================================================================
+        // 7. SILA'NIN STİL ATÖLYESİ — 16-COLOR PALETTE & STANDARD WARDROBE
+        // =========================================================================
+        const FASHION_COLORS = [
+            { id: 'black', name: 'Siyah', main: '#1e1e24', dark: '#0c0c0f', light: '#3f3f4a' },
+            { id: 'white', name: 'Beyaz', main: '#f8fafc', dark: '#cbd5e1', light: '#ffffff' },
+            { id: 'cream', name: 'Krem', main: '#f3ead8', dark: '#cfc2a9', light: '#fcf9f2' },
+            { id: 'beige', name: 'Bej', main: '#d6c3a5', dark: '#a69172', light: '#ebe0ce' },
+            { id: 'brown', name: 'Kahverengi', main: '#5c3826', dark: '#361e12', light: '#87573f' },
+            { id: 'tan', name: 'Taba', main: '#b86b35', dark: '#80441a', light: '#de8e57' },
+            { id: 'gray', name: 'Gri', main: '#7c828d', dark: '#50555e', light: '#a6acb8' },
+            { id: 'navy', name: 'Lacivert', main: '#1b2b4b', dark: '#0d1629', light: '#354e80' },
+            { id: 'red', name: 'Kırmızı', main: '#d12438', dark: '#8a1120', light: '#f25c6e' },
+            { id: 'burgundy', name: 'Bordo', main: '#75182b', dark: '#450916', light: '#a82d46' },
+            { id: 'emerald', name: 'Zümrüt Yeşili', main: '#0f7354', dark: '#06422f', light: '#2ca881' },
+            { id: 'khaki', name: 'Haki', main: '#556142', dark: '#333b26', light: '#7b8a63' },
+            { id: 'babyblue', name: 'Bebek Mavisi', main: '#8ec5eb', dark: '#548fb8', light: '#bfe2fa' },
+            { id: 'dustyrose', name: 'Gül Kurusu', main: '#c97b84', dark: '#914d55', light: '#e8a2aa' },
+            { id: 'lilac', name: 'Lila', main: '#a78bfa', dark: '#7356c7', light: '#cbb8ff' },
+            { id: 'mustard', name: 'Hardal', main: '#d49b27', dark: '#996c11', light: '#f0bd54' }
+        ];
+
+        const HAIR_COLORS = [
+            { id: 'sila_honey', name: 'Bal-Küllü Dalgalı', s1: '#dcb471', s2: '#ba8c49', s3: '#885e27' },
+            { id: 'light_blonde', name: 'Açık Sarı', s1: '#f5e4b8', s2: '#d9be7e', s3: '#b09352' },
+            { id: 'chestnut', name: 'Kestane Kahve', s1: '#784832', s2: '#522c1b', s3: '#30170c' },
+            { id: 'black_hair', name: 'Siyah', s1: '#3b3336', s2: '#211c1e', s3: '#0f0c0d' },
+            { id: 'auburn', name: 'Kızıl', s1: '#b84b2c', s2: '#8a2e15', s3: '#591807' }
+        ];
+
+        const LIP_SHADES = [
+            { id: 'terracotta', name: 'Kiremit Gül', upper: '#b84a4e', lower: '#cc5a5e' },
+            { id: 'classic_red', name: 'Kırmızı', upper: '#a81826', lower: '#cf2334' },
+            { id: 'nude_pink', name: 'Doğal Pembe', upper: '#c9757e', lower: '#de8a93' },
+            { id: 'berry', name: 'Bordo', upper: '#7d2241', lower: '#9e3156' }
+        ];
+
+        const WARDROBE_CATALOG = {
+            coats: {
+                tabName: 'Dış Giyim',
+                title: 'Dış Giyim (Kaban & Mont)',
+                icon: 'fa-vest',
+                items: [
+                    { id: 'none', name: 'Yok', desc: 'Dış giyim yok' },
+                    { id: 'straight_wool_coat', name: 'Dümdüz Kaşe Kaban', desc: 'Diz altı, yaka klapalı, kollu' },
+                    { id: 'short_coat', name: 'Kısa Kaban', desc: 'Kalça hizası, sade kesim' },
+                    { id: 'puffer_jacket', name: 'Şişme Mont', desc: 'Yatay dikişli, fermuarlı' },
+                    { id: 'trench_coat', name: 'Trençkot', desc: 'Kemerli, klasik yaka' },
+                    { id: 'fur_coat', name: 'Kürk Kaban', desc: 'Yumuşak dokulu kısa/orta boy' },
+                    { id: 'blazer_jacket', name: 'Blazer Ceket', desc: 'Klasik kesim, açık önlü' }
+                ]
+            },
+            dresses: {
+                tabName: 'Elbise & Abiye',
+                title: 'Elbise & Abiye',
+                icon: 'fa-person-dress',
+                items: [
+                    { id: 'none', name: 'Yok', desc: 'Alt & üst kombin' },
+                    { id: 'daily_dress', name: 'Günlük Elbise', desc: 'Diz üstü sade kesim' },
+                    { id: 'knit_dress', name: 'Triko Elbise', desc: 'Uzun kollu kışlık' },
+                    { id: 'midi_dress', name: 'Midi Elbise', desc: 'Zarif orta boy' },
+                    { id: 'long_evening', name: 'Uzun Abiye', desc: 'Yere kadar sade saten' },
+                    { id: 'strapless_evening', name: 'Straplez Abiye', desc: 'Omuzları açık uzun abiye' },
+                    { id: 'ball_gown', name: 'Balo Elbisesi', desc: 'Kabarık etekli uzun abiye' }
+                ]
+            },
+            tops: {
+                tabName: 'Üst Giyim',
+                title: 'Üst Giyim',
+                icon: 'fa-shirt',
+                items: [
+                    { id: 'floral_overshirt', name: 'Çiçekli Gömlek + Atlet', desc: 'Orijinal kırmızı gömlek & atlet' },
+                    { id: 'plain_sweater', name: 'Dümdüz Kazak', desc: 'Bisiklet yaka uzun kollu' },
+                    { id: 'turtleneck', name: 'Boğazlı Kazak', desc: 'Balıkçı yaka fitilli' },
+                    { id: 'classic_shirt', name: 'Gömlek', desc: 'Klasik yakalı, düğmeli' },
+                    { id: 'basic_tshirt', name: 'Tişört', desc: 'Sade kısa kollu basic' },
+                    { id: 'sweatshirt', name: 'Sweatshirt', desc: 'Rahat kesim bisiklet yaka' },
+                    { id: 'vneck_blouse', name: 'Bluz', desc: 'Zarif V yaka uzun kollu' }
+                ]
+            },
+            bottoms: {
+                tabName: 'Alt Giyim',
+                title: 'Alt Giyim',
+                icon: 'fa-socks',
+                items: [
+                    { id: 'jeans', name: 'Kot Pantolon', desc: 'Düz paça jean, cep detaylı' },
+                    { id: 'trousers', name: 'Kumaş Pantolon', desc: 'Yüksek bel düz kesim' },
+                    { id: 'leggings', name: 'Tayt', desc: 'Vücuda oturan sade tayt' },
+                    { id: 'mini_skirt', name: 'Kısa Etek', desc: 'A kesim mini etek' },
+                    { id: 'long_skirt', name: 'Uzun Etek', desc: 'Midi/uzun pileli etek' }
+                ]
+            },
+            shoes: {
+                tabName: 'Ayakkabı',
+                title: 'Ayakkabı',
+                icon: 'fa-shoe-prints',
+                items: [
+                    { id: 'ankle_boots', name: 'Bot', desc: 'Bilekte biten kışlık bot' },
+                    { id: 'tall_boots', name: 'Uzun Çizme', desc: 'Diz altı klasik çizme' },
+                    { id: 'sneakers', name: 'Spor Ayakkabı', desc: 'Beyaz tabanlı günlük sneaker' },
+                    { id: 'heels', name: 'Topuklu Ayakkabı', desc: 'Klasik stiletto' }
+                ]
+            },
+            accessories: {
+                tabName: 'Aksesuar',
+                title: 'Aksesuar',
+                icon: 'fa-gem',
+                items: [
+                    { id: 'none', name: 'Yok', desc: 'Tüm aksesuarları çıkar' },
+                    { id: 'scarf', name: 'Atkı', desc: 'Boyna sarılı kışlık atkı' },
+                    { id: 'beanie', name: 'Bere', desc: 'Klasik örgü bere' },
+                    { id: 'bag', name: 'Çanta', desc: 'Omuz / el çantası' },
+                    { id: 'tiara', name: 'Taç', desc: 'Zarif taç' },
+                    { id: 'earrings', name: 'Küpe', desc: 'İnci küpe' },
+                    { id: 'glasses', name: 'Gözlük', desc: 'Şık güneş/optik gözlük' }
+                ]
+            }
+        };
+
+        let dollState = {
+            activeCategory: 'coats',
+            backdrop: 'chalet',
+            hairStyle: 'wavy_open',
+            hairColor: 'sila_honey',
+            lipShade: 'terracotta',
+            dress: { id: 'none', color: 'burgundy' },
+            top: { id: 'floral_overshirt', color: 'red' },
+            bottom: { id: 'jeans', color: 'navy' },
+            coat: { id: 'none', color: 'beige' },
+            shoes: { id: 'ankle_boots', color: 'black' },
+            accessories: {
+                scarf: false,
+                beanie: false,
+                bag: false,
+                tiara: false,
+                earrings: false,
+                glasses: false
+            },
+            accColor: 'red'
+        };
+
+        function initDressUpGame() {
+            renderCategoryTabs();
+            renderWardrobeItems();
+            renderColorSwatches();
+            renderHairAndMakeupControls();
+            setBackdrop(dollState.backdrop);
+            renderDoll();
+        }
+
+        function getColorObj(colorId) {
+            return FASHION_COLORS.find(c => c.id === colorId) || FASHION_COLORS[0];
+        }
+
+        function applyPreset() {
+            Object.keys(dollState.accessories).forEach(k => dollState.accessories[k] = false);
+
+            dollState.backdrop = 'chalet';
+            dollState.hairStyle = 'wavy_open';
+            dollState.hairColor = 'sila_honey';
+            dollState.lipShade = 'terracotta';
+            dollState.dress = { id: 'none', color: 'burgundy' };
+            dollState.top = { id: 'floral_overshirt', color: 'red' };
+            dollState.bottom = { id: 'jeans', color: 'navy' };
+            dollState.coat = { id: 'none', color: 'beige' };
+            dollState.shoes = { id: 'ankle_boots', color: 'black' };
+            dollState.accColor = 'red';
+            updateActiveLabel('Çiçekli Gömlek + Atlet');
+
+            setBackdrop(dollState.backdrop);
+            renderCategoryTabs();
+            renderWardrobeItems();
+            renderColorSwatches();
+            renderHairAndMakeupControls();
+            renderDoll();
+        }
+
+        function renderCategoryTabs() {
+            const container = document.getElementById('wardrobeCategoryTabs');
+            container.innerHTML = '';
+
+            Object.entries(WARDROBE_CATALOG).forEach(([key, cat]) => {
+                const isActive = dollState.activeCategory === key;
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.onclick = () => {
+                    dollState.activeCategory = key;
+                    renderCategoryTabs();
+                    renderWardrobeItems();
+                    renderColorSwatches();
+                };
+                btn.className = `px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition flex items-center gap-1.5 border ${
+                    isActive
+                        ? 'bg-gold-400 text-velvet-950 border-gold-300 shadow-md font-bold'
+                        : 'bg-velvet-950/80 text-gold-200/80 border-gold-400/20 hover:border-gold-400/50'
+                }`;
+                btn.innerHTML = `<i class="fa-solid ${cat.icon}"></i><span>${cat.tabName}</span>`;
+                container.appendChild(btn);
+            });
+        }
+
+        function isItemEquipped(category, itemId) {
+            if (category === 'coats') return dollState.coat.id === itemId;
+            if (category === 'dresses') return dollState.dress.id === itemId;
+            if (category === 'tops') return dollState.dress.id === 'none' && dollState.top.id === itemId;
+            if (category === 'bottoms') return dollState.dress.id === 'none' && dollState.bottom.id === itemId;
+            if (category === 'shoes') return dollState.shoes.id === itemId;
+            if (category === 'accessories') {
+                if (itemId === 'none') {
+                    return !Object.values(dollState.accessories).some(Boolean);
+                }
+                return !!dollState.accessories[itemId];
+            }
+            return false;
+        }
+
+        function selectWardrobeItem(category, itemId) {
+            if (category === 'coats') {
+                dollState.coat.id = itemId;
+                updateActiveLabel(WARDROBE_CATALOG.coats.items.find(i => i.id === itemId).name);
+            } else if (category === 'dresses') {
+                dollState.dress.id = itemId;
+                updateActiveLabel(WARDROBE_CATALOG.dresses.items.find(i => i.id === itemId).name);
+            } else if (category === 'tops') {
+                dollState.dress.id = 'none';
+                dollState.top.id = itemId;
+                updateActiveLabel(WARDROBE_CATALOG.tops.items.find(i => i.id === itemId).name);
+            } else if (category === 'bottoms') {
+                dollState.dress.id = 'none';
+                dollState.bottom.id = itemId;
+                updateActiveLabel(WARDROBE_CATALOG.bottoms.items.find(i => i.id === itemId).name);
+            } else if (category === 'shoes') {
+                dollState.shoes.id = itemId;
+                updateActiveLabel(WARDROBE_CATALOG.shoes.items.find(i => i.id === itemId).name);
+            } else if (category === 'accessories') {
+                if (itemId === 'none') {
+                    Object.keys(dollState.accessories).forEach(k => dollState.accessories[k] = false);
+                } else if (['beanie', 'tiara'].includes(itemId)) {
+                    const nextState = !dollState.accessories[itemId];
+                    dollState.accessories.beanie = false;
+                    dollState.accessories.tiara = false;
+                    dollState.accessories[itemId] = nextState;
+                } else {
+                    dollState.accessories[itemId] = !dollState.accessories[itemId];
+                }
+                updateActiveLabel(WARDROBE_CATALOG.accessories.items.find(i => i.id === itemId).name);
+            }
+
+            renderWardrobeItems();
+            renderColorSwatches();
+            renderDoll();
+        }
+
+        function updateActiveLabel(name) {
+            document.getElementById('activeItemLabel').innerHTML = `Seçili Parça: <strong class="text-gold-200">${name}</strong>`;
+        }
+
+        function renderWardrobeItems() {
+            const cat = WARDROBE_CATALOG[dollState.activeCategory];
+            document.getElementById('categoryTitleText').textContent = cat.title;
+
+            const grid = document.getElementById('wardrobeItemsGrid');
+            grid.innerHTML = '';
+
+            cat.items.forEach(item => {
+                const equipped = isItemEquipped(dollState.activeCategory, item.id);
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.onclick = () => selectWardrobeItem(dollState.activeCategory, item.id);
+
+                btn.className = `p-3 rounded-2xl text-left transition border flex flex-col justify-between ${
+                    equipped
+                        ? 'bg-gradient-to-br from-velvet-700 to-velvet-800 border-gold-300 shadow-lg ring-1 ring-gold-300/60'
+                        : 'bg-velvet-900/75 border-gold-400/15 hover:border-gold-400/45 hover:bg-velvet-800/60'
+                }`;
+
+                btn.innerHTML = `
+                    <div class="flex items-start justify-between gap-1.5">
+                        <span class="text-xs sm:text-sm font-bold ${equipped ? 'text-gold-200' : 'text-gold-100/90'} leading-snug">${item.name}</span>
+                        ${equipped ? '<i class="fa-solid fa-circle-check text-gold-400 text-xs shrink-0 mt-0.5"></i>' : ''}
+                    </div>
+                    <span class="text-[11px] text-gold-200/55 mt-1 block">${item.desc}</span>
+                `;
+                grid.appendChild(btn);
+            });
+        }
+
+        function getActiveColorIdForCategory() {
+            const cat = dollState.activeCategory;
+            if (cat === 'coats') return dollState.coat.color;
+            if (cat === 'dresses') return dollState.dress.color;
+            if (cat === 'tops') return dollState.top.color;
+            if (cat === 'bottoms') return dollState.bottom.color;
+            if (cat === 'shoes') return dollState.shoes.color;
+            return dollState.accColor;
+        }
+
+        function setCategoryColor(colorId) {
+            const cat = dollState.activeCategory;
+            if (cat === 'coats') {
+                if (dollState.coat.id === 'none') dollState.coat.id = 'straight_wool_coat';
+                dollState.coat.color = colorId;
+            } else if (cat === 'dresses') {
+                if (dollState.dress.id === 'none') dollState.dress.id = 'daily_dress';
+                dollState.dress.color = colorId;
+            } else if (cat === 'tops') {
+                dollState.dress.id = 'none';
+                dollState.top.color = colorId;
+            } else if (cat === 'bottoms') {
+                dollState.dress.id = 'none';
+                dollState.bottom.color = colorId;
+            } else if (cat === 'shoes') {
+                dollState.shoes.color = colorId;
+            } else {
+                dollState.accColor = colorId;
+            }
+
+            renderWardrobeItems();
+            renderColorSwatches();
+            renderDoll();
+        }
+
+        function renderColorSwatches() {
+            const grid = document.getElementById('colorSwatchesGrid');
+            grid.innerHTML = '';
+
+            const activeColorId = getActiveColorIdForCategory();
+            const activeColorObj = getColorObj(activeColorId);
+            document.getElementById('selectedColorName').textContent = activeColorObj.name;
+
+            FASHION_COLORS.forEach(col => {
+                const isSelected = col.id === activeColorId;
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.title = col.name;
+                btn.onclick = () => setCategoryColor(col.id);
+                btn.className = `w-7 h-7 sm:w-8 sm:h-8 rounded-full transition transform hover:scale-110 flex items-center justify-center border-2 ${
+                    isSelected ? 'border-gold-200 scale-110 ring-2 ring-gold-400/60' : 'border-white/25'
+                }`;
+                btn.style.background = `radial-gradient(circle at 30% 30%, ${col.light}, ${col.main} 65%, ${col.dark})`;
+
+                if (isSelected) {
+                    const darkIcon = ['white', 'cream', 'beige', 'babyblue'].includes(col.id);
+                    btn.innerHTML = `<i class="fa-solid fa-check text-[9px] ${darkIcon ? 'text-velvet-950' : 'text-white'} drop-shadow"></i>`;
+                }
+                grid.appendChild(btn);
+            });
+        }
+
+        function renderHairAndMakeupControls() {
+            const styles = [
+                { id: 'wavy_open', label: 'Dalgalı Açık' },
+                { id: 'half_up', label: 'Yarım Toplu' },
+                { id: 'elegant_updo', label: 'Topuz' }
+            ];
+            const styleContainer = document.getElementById('hairStyleBtns');
+            styleContainer.innerHTML = '';
+            styles.forEach(st => {
+                const active = dollState.hairStyle === st.id;
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.onclick = () => {
+                    dollState.hairStyle = st.id;
+                    renderHairAndMakeupControls();
+                    renderDoll();
+                };
+                btn.className = `px-2.5 py-1 rounded-lg text-[11px] font-medium border transition ${
+                    active ? 'bg-gold-400 text-velvet-950 border-gold-300 font-bold' : 'bg-velvet-900 text-gold-200/80 border-gold-400/20'
+                }`;
+                btn.textContent = st.label;
+                styleContainer.appendChild(btn);
+            });
+
+            const hColorContainer = document.getElementById('hairColorSwatches');
+            hColorContainer.innerHTML = '';
+            HAIR_COLORS.forEach(hc => {
+                const active = dollState.hairColor === hc.id;
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.title = hc.name;
+                btn.onclick = () => {
+                    dollState.hairColor = hc.id;
+                    renderHairAndMakeupControls();
+                    renderDoll();
+                };
+                btn.className = `w-6 h-6 rounded-full border-2 transition ${active ? 'border-gold-200 scale-115 ring-2 ring-gold-400/50' : 'border-white/20'}`;
+                btn.style.background = `linear-gradient(135deg, ${hc.s1}, ${hc.s2})`;
+                hColorContainer.appendChild(btn);
+            });
+
+            const lipContainer = document.getElementById('lipColorSwatches');
+            lipContainer.innerHTML = '';
+            LIP_SHADES.forEach(ls => {
+                const active = dollState.lipShade === ls.id;
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.title = ls.name;
+                btn.onclick = () => {
+                    dollState.lipShade = ls.id;
+                    renderHairAndMakeupControls();
+                    renderDoll();
+                };
+                btn.className = `px-2.5 py-1 rounded-full text-[11px] flex items-center gap-1.5 border transition ${
+                    active ? 'bg-velvet-800 border-gold-300 text-gold-200 font-bold' : 'bg-velvet-900/70 border-gold-400/20 text-gold-200/70'
+                }`;
+                btn.innerHTML = `<span class="w-3 h-3 rounded-full inline-block" style="background:${ls.lower}"></span><span>${ls.name}</span>`;
+                lipContainer.appendChild(btn);
+            });
+        }
+
+        // =========================================================================
+        // 8. ANATOMICAL SVG GARMENT RENDERER
+        // =========================================================================
+        function updateGradientStops(prefix, colorObj) {
+            document.getElementById(`${prefix}StopL`).setAttribute('stop-color', colorObj.light);
+            document.getElementById(`${prefix}StopM`).setAttribute('stop-color', colorObj.main);
+            document.getElementById(`${prefix}StopR`).setAttribute('stop-color', colorObj.dark);
+        }
+
+        function renderDoll() {
+            updateGradientStops('dress', getColorObj(dollState.dress.color));
+            updateGradientStops('top', getColorObj(dollState.top.color));
+            updateGradientStops('bottom', getColorObj(dollState.bottom.color));
+            updateGradientStops('coat', getColorObj(dollState.coat.color));
+            updateGradientStops('shoe', getColorObj(dollState.shoes.color));
+
+            renderHairAndLips();
+            renderBottoms();
+            renderTops();
+            renderDresses();
+            renderShoes();
+            renderCoats();
+            renderAccessories();
+        }
+
+        function renderHairAndLips() {
+            const hc = HAIR_COLORS.find(h => h.id === dollState.hairColor) || HAIR_COLORS[0];
+            document.getElementById('hairStop1').setAttribute('stop-color', hc.s1);
+            document.getElementById('hairStop2').setAttribute('stop-color', hc.s2);
+            document.getElementById('hairStop3').setAttribute('stop-color', hc.s3);
+
+            const ls = LIP_SHADES.find(l => l.id === dollState.lipShade) || LIP_SHADES[0];
+            document.getElementById('lipUpper').setAttribute('fill', ls.upper);
+            document.getElementById('lipLower').setAttribute('fill', ls.lower);
+
+            const backHair = document.getElementById('layer-hair-back');
+            const frontHair = document.getElementById('layer-hair-front');
+
+            if (dollState.hairStyle === 'wavy_open') {
+                backHair.innerHTML = `
+                    <path d="M132,66 C122,94 118,130 125,155 C131,171 144,174 152,162 L208,162 C216,174 229,171 235,155 C242,130 238,94 228,66 C218,33 142,33 132,66 Z" fill="url(#hairGrad)"/>
+                    <path d="M126,122 Q119,142 129,161 Q138,152 136,132 Z" fill="${hc.s3}" opacity="0.45"/>
+                    <path d="M234,122 Q241,142 231,161 Q222,152 224,132 Z" fill="${hc.s3}" opacity="0.45"/>
+                `;
+                frontHair.innerHTML = `
+                    <path d="M174,34 C152,33 133,50 132,78 C131,104 135,132 128,153 C137,155 144,143 146,125 C147,107 144,84 151,66 C157,52 168,46 175,42 Z" fill="url(#hairGrad)"/>
+                    <path d="M174,34 C198,32 224,46 228,76 C231,104 226,133 234,154 C224,156 217,144 215,125 C213,105 216,82 208,64 C201,50 187,45 175,42 Z" fill="url(#hairGrad)"/>
+                    <path d="M150,53 Q163,44 174,42 Q192,44 206,55" stroke="url(#hairHighlight)" stroke-width="5" fill="none" stroke-linecap="round"/>
+                `;
+            } else if (dollState.hairStyle === 'half_up') {
+                backHair.innerHTML = `
+                    <path d="M130,66 C118,100 115,152 122,195 C128,214 146,214 152,195 L208,195 C214,214 232,214 238,195 C245,152 242,100 230,66 C218,32 142,32 130,66 Z" fill="url(#hairGrad)"/>
+                    <ellipse cx="180" cy="30" rx="18" ry="12" fill="url(#hairGrad)"/>
+                `;
+                frontHair.innerHTML = `
+                    <path d="M180,35 C153,35 138,52 140,78 C144,64 156,50 180,44 C204,50 216,64 220,78 C222,52 207,35 180,35 Z" fill="url(#hairGrad)"/>
+                    <path d="M143,72 Q135,105 140,145" stroke="${hc.s2}" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+                    <path d="M217,72 Q225,105 220,145" stroke="${hc.s2}" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+                `;
+            } else {
+                backHair.innerHTML = `
+                    <circle cx="180" cy="29" r="23" fill="url(#hairGrad)"/>
+                    <path d="M159,32 Q180,16 201,32" stroke="${hc.s3}" stroke-width="2" fill="none" opacity="0.5"/>
+                `;
+                frontHair.innerHTML = `
+                    <path d="M180,34 C154,34 141,52 143,78 C146,64 158,50 180,44 C202,50 214,64 217,78 C219,52 206,34 180,34 Z" fill="url(#hairGrad)"/>
+                    <path d="M145,72 Q139,93 144,112" stroke="${hc.s2}" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                    <path d="M215,72 Q221,93 216,112" stroke="${hc.s2}" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                `;
+            }
+        }
+
+        function renderBottoms() {
+            const container = document.getElementById('layer-bottom');
+            if (dollState.dress.id !== 'none') {
+                container.innerHTML = '';
+                return;
+            }
+            const c = getColorObj(dollState.bottom.color);
+            const id = dollState.bottom.id;
+
+            if (id === 'jeans') {
+                container.innerHTML = `
+                    <path d="M156,232 L204,232 L214,272 L211,458 L196,458 L182,292 L178,292 L164,458 L149,458 L146,272 Z" fill="url(#bottomGrad)"/>
+                    <rect x="156" y="232" width="48" height="8" rx="2" fill="${c.dark}"/>
+                    <line x1="180" y1="240" x2="180" y2="290" stroke="${c.dark}" stroke-width="1.5"/>
+                    <circle cx="180" cy="236" r="2" fill="#eab308"/>
+                    <path d="M153,244 Q161,255 166,242" stroke="${c.light}" stroke-width="1.1" fill="none" opacity="0.55"/>
+                    <path d="M207,244 Q199,255 194,242" stroke="${c.light}" stroke-width="1.1" fill="none" opacity="0.55"/>
+                    <rect x="148" y="452" width="17" height="6" rx="1.5" fill="${c.light}" opacity="0.65"/>
+                    <rect x="195" y="452" width="17" height="6" rx="1.5" fill="${c.light}" opacity="0.65"/>
+                `;
+            } else if (id === 'trousers') {
+                container.innerHTML = `
+                    <path d="M156,230 L204,230 L214,272 L215,474 L193,474 L181,292 L179,292 L167,474 L145,474 L146,272 Z" fill="url(#bottomGrad)"/>
+                    <rect x="156" y="230" width="48" height="8" rx="2" fill="${c.dark}"/>
+                    <line x1="163" y1="246" x2="156" y2="470" stroke="${c.light}" stroke-width="1.4" opacity="0.35"/>
+                    <line x1="197" y1="246" x2="204" y2="470" stroke="${c.light}" stroke-width="1.4" opacity="0.35"/>
+                `;
+            } else if (id === 'leggings') {
+                container.innerHTML = `
+                    <path d="M156,232 L204,232 L214,272 L210,468 L197,468 L182,286 L178,286 L163,468 L150,468 L146,272 Z" fill="url(#bottomGrad)"/>
+                    <rect x="156" y="232" width="48" height="7" rx="2" fill="${c.dark}"/>
+                `;
+            } else if (id === 'mini_skirt') {
+                container.innerHTML = `
+                    <path d="M156,232 L204,232 L224,312 Q180,322 136,312 Z" fill="url(#bottomGrad)"/>
+                    <rect x="156" y="230" width="48" height="6" rx="2" fill="${c.dark}"/>
+                    <path d="M168,236 L162,314 M192,236 L198,314" stroke="${c.dark}" stroke-width="1.2" opacity="0.35"/>
+                `;
+            } else {
+                container.innerHTML = `
+                    <path d="M156,232 L204,232 L214,272 L228,412 Q180,424 132,412 L146,272 Z" fill="url(#bottomGrad)"/>
+                    <rect x="156" y="230" width="48" height="6" rx="2" fill="${c.dark}"/>
+                    <path d="M167,238 L154,414 M180,238 L180,416 M193,238 L206,414" stroke="${c.dark}" stroke-width="1.4" opacity="0.35"/>
+                `;
+            }
+        }
+
+        function renderTops() {
+            const container = document.getElementById('layer-top');
+            if (dollState.dress.id !== 'none') {
+                container.innerHTML = '';
+                return;
+            }
+            const c = getColorObj(dollState.top.color);
+            const id = dollState.top.id;
+
+            if (id === 'floral_overshirt') {
+                container.innerHTML = `
+                    <path d="M156,148 L163,148 Q180,178 197,148 L204,148 L206,235 L154,235 Z" fill="#f8fafc"/>
+                    <path d="M166,168 L166,234 M173,172 L173,234 M180,174 L180,234 M187,172 L187,234 M194,168 L194,234" stroke="#cbd5e1" stroke-width="0.9"/>
+                    <path d="M146,145 L160,145 L164,238 L144,238 L147,192 L134,172 L140,150 Z" fill="url(#topGrad)"/>
+                    <path d="M214,145 L200,145 L196,238 L216,238 L213,192 L226,172 L220,150 Z" fill="url(#topGrad)"/>
+                    <path d="M135,152 L117,210 L128,213 L145,166 Z" fill="url(#topGrad)"/>
+                    <path d="M225,152 L243,210 L232,213 L215,166 Z" fill="url(#topGrad)"/>
+                    <circle cx="153" cy="172" r="3.2" fill="#ffffff" opacity="0.9"/><circle cx="153" cy="172" r="1.2" fill="#f43f5e"/>
+                    <circle cx="155" cy="208" r="3.5" fill="#fecdd3" opacity="0.95"/><circle cx="155" cy="208" r="1.3" fill="#be123c"/>
+                    <circle cx="207" cy="178" r="3.4" fill="#ffffff" opacity="0.9"/><circle cx="207" cy="178" r="1.2" fill="#f43f5e"/>
+                    <circle cx="205" cy="215" r="3.2" fill="#fecdd3" opacity="0.95"/><circle cx="205" cy="215" r="1.2" fill="#be123c"/>
+                `;
+            } else if (id === 'plain_sweater') {
+                container.innerHTML = `
+                    <path d="M136,150 L158,147 Q180,164 202,147 L224,150 L212,192 L206,238 L154,238 L148,192 Z" fill="url(#topGrad)"/>
+                    <path d="M136,150 C121,168 113,195 113,218 L116,264 L126,264 L128,215 C131,196 138,178 147,164 Z" fill="url(#topGrad)"/>
+                    <path d="M224,150 C239,168 247,195 247,218 L244,264 L234,264 L232,215 C229,196 222,178 213,164 Z" fill="url(#topGrad)"/>
+                    <path d="M158,147 Q180,164 202,147" stroke="${c.dark}" stroke-width="3" fill="none"/>
+                    <rect x="154" y="231" width="52" height="7" rx="2" fill="${c.dark}"/>
+                `;
+            } else if (id === 'turtleneck') {
+                container.innerHTML = `
+                    <rect x="166" y="126" width="28" height="16" rx="4" fill="${c.dark}"/>
+                    <path d="M136,149 Q180,139 224,149 L211,192 L205,235 L155,235 L149,192 Z" fill="url(#topGrad)"/>
+                    <path d="M136,149 C121,168 113,195 113,218 L116,264 L126,264 L128,215 C131,196 138,178 147,164 Z" fill="url(#topGrad)"/>
+                    <path d="M224,149 C239,168 247,195 247,218 L244,264 L234,264 L232,215 C229,196 222,178 213,164 Z" fill="url(#topGrad)"/>
+                    <path d="M164,148 L164,234 M172,146 L172,234 M180,145 L180,234 M188,146 L188,234 M196,148 L196,234" stroke="${c.dark}" stroke-width="1" opacity="0.35"/>
+                `;
+            } else if (id === 'classic_shirt') {
+                container.innerHTML = `
+                    <path d="M138,148 L162,145 L180,164 L198,145 L222,148 L210,192 L205,236 L155,236 L150,192 Z" fill="url(#topGrad)"/>
+                    <path d="M138,148 C122,167 113,195 113,218 L116,263 L126,263 L128,215 C131,196 138,178 147,164 Z" fill="url(#topGrad)"/>
+                    <path d="M222,148 C238,167 247,195 247,218 L244,263 L234,263 L232,215 C229,196 222,178 213,164 Z" fill="url(#topGrad)"/>
+                    <polygon points="162,145 180,164 166,166 156,152" fill="${c.light}"/>
+                    <polygon points="198,145 180,164 194,166 204,152" fill="${c.light}"/>
+                    <line x1="180" y1="164" x2="180" y2="236" stroke="${c.dark}" stroke-width="1.2"/>
+                    <circle cx="180" cy="176" r="1.5" fill="${c.light}"/>
+                    <circle cx="180" cy="194" r="1.5" fill="${c.light}"/>
+                    <circle cx="180" cy="212" r="1.5" fill="${c.light}"/>
+                `;
+            } else if (id === 'basic_tshirt') {
+                container.innerHTML = `
+                    <path d="M136,150 L158,147 Q180,163 202,147 L224,150 L211,192 L205,235 L155,235 L149,192 Z" fill="url(#topGrad)"/>
+                    <path d="M136,150 L121,182 L133,187 L146,164 Z" fill="url(#topGrad)"/>
+                    <path d="M224,150 L239,182 L227,187 L214,164 Z" fill="url(#topGrad)"/>
+                    <path d="M158,147 Q180,163 202,147" stroke="${c.dark}" stroke-width="2.2" fill="none"/>
+                `;
+            } else if (id === 'sweatshirt') {
+                container.innerHTML = `
+                    <path d="M134,150 L158,147 Q180,163 202,147 L226,150 L214,195 L208,240 L152,240 L146,195 Z" fill="url(#topGrad)"/>
+                    <path d="M134,150 C118,169 111,195 111,218 L114,262 L127,262 L129,215 C132,196 139,178 148,164 Z" fill="url(#topGrad)"/>
+                    <path d="M226,150 C242,169 249,195 249,218 L246,262 L233,262 L231,215 C228,196 221,178 212,164 Z" fill="url(#topGrad)"/>
+                    <path d="M158,147 Q180,163 202,147" stroke="${c.dark}" stroke-width="3.2" fill="none"/>
+                    <rect x="152" y="232" width="56" height="8" rx="3" fill="${c.dark}"/>
+                    <rect x="114" y="255" width="13" height="7" rx="2" fill="${c.dark}"/>
+                    <rect x="233" y="255" width="13" height="7" rx="2" fill="${c.dark}"/>
+                `;
+            } else {
+                container.innerHTML = `
+                    <path d="M138,148 L161,146 L180,174 L199,146 L222,148 L210,192 L205,235 L155,235 L150,192 Z" fill="url(#topGrad)"/>
+                    <path d="M138,148 C122,167 113,195 113,218 L116,262 L126,262 L128,215 C131,196 138,178 147,164 Z" fill="url(#topGrad)"/>
+                    <path d="M222,148 C238,167 247,195 247,218 L244,262 L234,262 L232,215 C229,196 222,178 213,164 Z" fill="url(#topGrad)"/>
+                    <path d="M161,146 L180,174 L199,146" stroke="${c.light}" stroke-width="1.8" fill="none"/>
+                `;
+            }
+        }
+
+        function renderDresses() {
+            const container = document.getElementById('layer-dress');
+            const id = dollState.dress.id;
+            if (id === 'none') {
+                container.innerHTML = '';
+                return;
+            }
+            const c = getColorObj(dollState.dress.color);
+
+            if (id === 'daily_dress') {
+                container.innerHTML = `
+                    <path d="M138,149 L159,147 Q180,164 201,147 L222,149 L205,234 L224,336 Q180,346 136,336 L155,234 Z" fill="url(#dressGrad)"/>
+                    <path d="M138,149 L122,182 L134,187 L146,164 Z" fill="url(#dressGrad)"/>
+                    <path d="M222,149 L238,182 L226,187 L214,164 Z" fill="url(#dressGrad)"/>
+                    <rect x="155" y="231" width="50" height="5" rx="2" fill="${c.dark}"/>
+                `;
+            } else if (id === 'knit_dress') {
+                container.innerHTML = `
+                    <rect x="166" y="128" width="28" height="14" rx="4" fill="${c.dark}"/>
+                    <path d="M136,149 Q180,139 224,149 L206,234 L216,274 L212,358 Q180,366 148,358 L144,274 L154,234 Z" fill="url(#dressGrad)"/>
+                    <path d="M136,149 C121,168 113,195 113,218 L116,264 L126,264 L128,215 C131,196 138,178 147,164 Z" fill="url(#dressGrad)"/>
+                    <path d="M224,149 C239,168 247,195 247,218 L244,264 L234,264 L232,215 C229,196 222,178 213,164 Z" fill="url(#dressGrad)"/>
+                    <path d="M170,150 L170,354 M180,148 L180,356 M190,150 L190,354" stroke="${c.dark}" stroke-width="1" opacity="0.3"/>
+                `;
+            } else if (id === 'midi_dress') {
+                container.innerHTML = `
+                    <path d="M151,160 Q166,154 180,164 Q194,154 209,160 L205,234 L228,392 Q180,404 132,392 L155,234 Z" fill="url(#dressGrad)"/>
+                    <line x1="155" y1="147" x2="155" y2="161" stroke="${c.main}" stroke-width="3"/>
+                    <line x1="205" y1="147" x2="205" y2="161" stroke="${c.main}" stroke-width="3"/>
+                    <rect x="155" y="231" width="50" height="5" rx="2" fill="${c.dark}"/>
+                `;
+            } else if (id === 'long_evening') {
+                container.innerHTML = `
+                    <path d="M150,164 Q165,158 180,168 Q195,158 210,164 L205,234 L234,484 L126,484 L155,234 Z" fill="url(#dressGrad)"/>
+                    <line x1="154" y1="147" x2="154" y2="164" stroke="${c.light}" stroke-width="2.2"/>
+                    <line x1="206" y1="147" x2="206" y2="164" stroke="${c.light}" stroke-width="2.2"/>
+                    <path d="M163,246 Q152,360 144,478" stroke="${c.light}" stroke-width="6" stroke-linecap="round" opacity="0.32"/>
+                `;
+            } else if (id === 'strapless_evening') {
+                container.innerHTML = `
+                    <path d="M150,165 Q165,160 180,167 Q195,160 210,165 L205,234 L232,482 L128,482 L155,234 Z" fill="url(#dressGrad)"/>
+                    <path d="M164,244 Q154,360 148,476" stroke="${c.light}" stroke-width="7" stroke-linecap="round" opacity="0.35"/>
+                    <path d="M196,244 Q206,360 212,476" stroke="${c.light}" stroke-width="5" stroke-linecap="round" opacity="0.28"/>
+                `;
+            } else {
+                container.innerHTML = `
+                    <path d="M150,163 Q165,157 180,166 Q195,157 210,163 L204,234 L156,234 Z" fill="url(#dressGrad)"/>
+                    <path d="M156,234 L204,234 C244,295 258,395 254,480 Q180,498 106,480 C102,395 116,295 156,234 Z" fill="url(#dressGrad)"/>
+                    <path d="M168,238 C152,315 144,400 142,484 M192,238 C208,315 216,400 218,484" stroke="${c.dark}" stroke-width="1.8" opacity="0.35"/>
+                    <rect x="155" y="231" width="50" height="5" rx="2" fill="${c.light}" opacity="0.7"/>
+                `;
+            }
+        }
+
+        function renderShoes() {
+            const container = document.getElementById('layer-shoes');
+            const c = getColorObj(dollState.shoes.color);
+            const id = dollState.shoes.id;
+
+            if (id === 'ankle_boots') {
+                container.innerHTML = `
+                    <path d="M149,432 L166,432 L167,487 C167,492 146,492 146,487 Z" fill="url(#shoeGrad)"/>
+                    <rect x="145" y="488" width="23" height="6" rx="2" fill="${c.dark}"/>
+
+                    <path d="M194,432 L211,432 L214,487 C214,492 193,492 193,487 Z" fill="url(#shoeGrad)"/>
+                    <rect x="192" y="488" width="23" height="6" rx="2" fill="${c.dark}"/>
+                `;
+            } else if (id === 'tall_boots') {
+                container.innerHTML = `
+                    <path d="M148,376 L168,376 L165,455 L167,488 C167,493 146,493 146,488 L149,455 Z" fill="url(#shoeGrad)"/>
+                    <path d="M148,376 L168,376" stroke="${c.light}" stroke-width="2"/>
+                    <rect x="154" y="490" width="4" height="9" rx="1" fill="${c.dark}"/>
+
+                    <path d="M192,376 L212,376 L211,455 L214,488 C214,493 193,493 193,488 L195,455 Z" fill="url(#shoeGrad)"/>
+                    <path d="M192,376 L212,376" stroke="${c.light}" stroke-width="2"/>
+                    <rect x="202" y="490" width="4" height="9" rx="1" fill="${c.dark}"/>
+                `;
+            } else if (id === 'sneakers') {
+                container.innerHTML = `
+                    <path d="M149,456 L166,456 L168,486 L145,486 Z" fill="url(#shoeGrad)"/>
+                    <rect x="144" y="486" width="25" height="6" rx="3" fill="#ffffff"/>
+                    <line x1="154" y1="463" x2="161" y2="463" stroke="#ffffff" stroke-width="1.5"/>
+                    <line x1="154" y1="469" x2="161" y2="469" stroke="#ffffff" stroke-width="1.5"/>
+
+                    <path d="M194,456 L211,456 L215,486 L192,486 Z" fill="url(#shoeGrad)"/>
+                    <rect x="191" y="486" width="25" height="6" rx="3" fill="#ffffff"/>
+                    <line x1="199" y1="463" x2="206" y2="463" stroke="#ffffff" stroke-width="1.5"/>
+                    <line x1="199" y1="469" x2="206" y2="469" stroke="#ffffff" stroke-width="1.5"/>
+                `;
+            } else {
+                container.innerHTML = `
+                    <path d="M150,466 L146,488 C146,494 167,494 167,488 L165,466 Q157.5,474 150,466 Z" fill="url(#shoeGrad)"/>
+                    <rect x="155" y="491" width="3" height="12" rx="1" fill="${c.dark}"/>
+
+                    <path d="M195,466 L193,488 C193,494 214,494 214,488 L210,466 Q202.5,474 195,466 Z" fill="url(#shoeGrad)"/>
+                    <rect x="202" y="491" width="3" height="12" rx="1" fill="${c.dark}"/>
+                `;
+            }
+        }
+
+        function renderCoats() {
+            const container = document.getElementById('layer-coat');
+            const id = dollState.coat.id;
+            if (id === 'none') {
+                container.innerHTML = '';
+                return;
+            }
+            const c = getColorObj(dollState.coat.color);
+
+            if (id === 'straight_wool_coat') {
+                container.innerHTML = `
+                    <path d="M137,146 L163,146 L163,416 L130,416 L139,242 Z" fill="url(#coatGrad)"/>
+                    <path d="M223,146 L197,146 L197,416 L230,416 L221,242 Z" fill="url(#coatGrad)"/>
+                    <path d="M136,147 C120,166 111,194 111,218 L114,264 L127,264 L129,215 C132,196 139,178 148,164 Z" fill="url(#coatGrad)"/>
+                    <path d="M224,147 C240,166 249,194 249,218 L246,264 L233,264 L231,215 C228,196 221,178 212,164 Z" fill="url(#coatGrad)"/>
+                    <polygon points="148,146 163,188 144,174" fill="${c.dark}" opacity="0.4"/>
+                    <polygon points="212,146 197,188 216,174" fill="${c.dark}" opacity="0.4"/>
+                    <circle cx="156" cy="212" r="2.2" fill="${c.dark}"/>
+                    <circle cx="156" cy="242" r="2.2" fill="${c.dark}"/>
+                    <circle cx="204" cy="212" r="2.2" fill="${c.dark}"/>
+                    <circle cx="204" cy="242" r="2.2" fill="${c.dark}"/>
+                `;
+            } else if (id === 'short_coat') {
+                container.innerHTML = `
+                    <path d="M137,146 L163,146 L163,286 L136,286 L140,224 Z" fill="url(#coatGrad)"/>
+                    <path d="M223,146 L197,146 L197,286 L224,286 L220,224 Z" fill="url(#coatGrad)"/>
+                    <path d="M136,147 C120,166 111,194 111,218 L114,264 L127,264 L129,215 C132,196 139,178 148,164 Z" fill="url(#coatGrad)"/>
+                    <path d="M224,147 C240,166 249,194 249,218 L246,264 L233,264 L231,215 C228,196 221,178 212,164 Z" fill="url(#coatGrad)"/>
+                    <polygon points="149,146 163,182 145,170" fill="${c.dark}" opacity="0.4"/>
+                    <polygon points="211,146 197,182 215,170" fill="${c.dark}" opacity="0.4"/>
+                `;
+            } else if (id === 'puffer_jacket') {
+                container.innerHTML = `
+                    <path d="M135,146 L163,146 L163,268 L134,268 Z" fill="url(#coatGrad)"/>
+                    <path d="M225,146 L197,146 L197,268 L226,268 Z" fill="url(#coatGrad)"/>
+                    <path d="M135,147 C118,166 109,194 109,218 L112,263 L127,263 L129,215 C132,196 139,178 148,164 Z" fill="url(#coatGrad)"/>
+                    <path d="M225,147 C242,166 251,194 251,218 L248,263 L233,263 L231,215 C228,196 221,178 212,164 Z" fill="url(#coatGrad)"/>
+                    <path d="M136,178 L163,178 M135,208 L163,208 M134,238 L163,238" stroke="${c.dark}" stroke-width="1.6" opacity="0.45"/>
+                    <path d="M197,178 L224,178 M197,208 L225,208 M197,238 L226,238" stroke="${c.dark}" stroke-width="1.6" opacity="0.45"/>
+                    <line x1="163" y1="146" x2="163" y2="268" stroke="#cbd5e1" stroke-width="1.5"/>
+                    <line x1="197" y1="146" x2="197" y2="268" stroke="#cbd5e1" stroke-width="1.5"/>
+                `;
+            } else if (id === 'trench_coat') {
+                container.innerHTML = `
+                    <path d="M138,146 L163,146 L164,420 L130,420 L140,242 Z" fill="url(#coatGrad)"/>
+                    <path d="M222,146 L197,146 L196,420 L230,420 L220,242 Z" fill="url(#coatGrad)"/>
+                    <path d="M136,148 C120,166 111,194 111,218 L114,264 L127,264 L129,215 C132,196 139,178 148,164 Z" fill="url(#coatGrad)"/>
+                    <path d="M224,148 C240,166 249,194 249,218 L246,264 L233,264 L231,215 C228,196 221,178 212,164 Z" fill="url(#coatGrad)"/>
+                    <path d="M148,146 L164,196 L142,180 Z" fill="${c.dark}" opacity="0.45"/>
+                    <path d="M212,146 L196,196 L218,180 Z" fill="${c.dark}" opacity="0.45"/>
+                    <path d="M142,232 L162,232 L156,268 L146,266 Z" fill="${c.dark}" opacity="0.7"/>
+                    <path d="M218,232 L198,232 L204,268 L214,266 Z" fill="${c.dark}" opacity="0.7"/>
+                `;
+            } else if (id === 'fur_coat') {
+                container.innerHTML = `
+                    <path d="M135,146 L163,146 L163,294 L132,294 L136,210 Z" fill="url(#coatGrad)"/>
+                    <path d="M225,146 L197,146 L197,294 L228,294 L224,210 Z" fill="url(#coatGrad)"/>
+                    <path d="M135,147 C118,166 109,194 109,218 L112,263 L127,263 L129,215 C132,196 139,178 148,164 Z" fill="url(#coatGrad)"/>
+                    <path d="M225,147 C242,166 251,194 251,218 L248,263 L233,263 L231,215 C228,196 221,178 212,164 Z" fill="url(#coatGrad)"/>
+                    <path d="M139,175 Q150,180 160,175 M137,215 Q149,220 160,215 M135,255 Q148,260 160,255" stroke="${c.dark}" stroke-width="1.3" fill="none" opacity="0.3"/>
+                    <path d="M221,175 Q210,180 200,175 M223,215 Q211,220 200,215 M225,255 Q212,260 200,255" stroke="${c.dark}" stroke-width="1.3" fill="none" opacity="0.3"/>
+                `;
+            } else {
+                container.innerHTML = `
+                    <path d="M138,146 L162,146 L163,274 L142,274 L146,214 Z" fill="url(#coatGrad)"/>
+                    <path d="M222,146 L198,146 L197,274 L218,274 L214,214 Z" fill="url(#coatGrad)"/>
+                    <path d="M136,148 C121,166 112,194 112,218 L115,263 L126,263 L128,215 C131,196 138,178 147,164 Z" fill="url(#coatGrad)"/>
+                    <path d="M224,148 C239,166 248,194 248,218 L245,263 L234,263 L232,215 C229,196 222,178 213,164 Z" fill="url(#coatGrad)"/>
+                    <path d="M150,146 L162,210 L147,188 Z" fill="${c.dark}" opacity="0.45"/>
+                    <path d="M210,146 L198,210 L213,188 Z" fill="${c.dark}" opacity="0.45"/>
+                `;
+            }
+        }
+
+        function renderAccessories() {
+            const neckContainer = document.getElementById('layer-necklace');
+            const scarfContainer = document.getElementById('layer-scarf');
+            const earContainer = document.getElementById('layer-earrings');
+            const glassesContainer = document.getElementById('layer-glasses');
+            const headContainer = document.getElementById('layer-headgear');
+            const bagContainer = document.getElementById('layer-bag');
+            const c = getColorObj(dollState.accColor);
+
+            neckContainer.innerHTML = `
+                <path d="M166,131 Q180,156 194,131" stroke="url(#silverGrad)" stroke-width="1.2" fill="none"/>
+                <text x="180" y="153" text-anchor="middle" font-family="serif" font-weight="bold" font-size="9" fill="url(#silverGrad)">K</text>
+            `;
+
+            if (dollState.accessories.scarf) {
+                scarfContainer.innerHTML = `
+                    <path d="M186,142 L202,144 L206,225 L191,225 Z" fill="${c.dark}"/>
+                    <path d="M191,225 L191,234 M196,225 L196,234 M201,225 L201,234 M206,225 L206,234" stroke="${c.light}" stroke-width="1.5"/>
+                    <rect x="157" y="128" width="46" height="18" rx="8" fill="${c.main}" stroke="${c.light}" stroke-width="1"/>
+                    <path d="M166,130 L166,144 M175,130 L175,144 M185,130 L185,144 M194,130 L194,144" stroke="${c.dark}" stroke-width="1.4" opacity="0.45"/>
+                `;
+            } else {
+                scarfContainer.innerHTML = '';
+            }
+
+            if (dollState.accessories.earrings) {
+                earContainer.innerHTML = `
+                    <line x1="144" y1="95" x2="144" y2="101" stroke="url(#goldMetalGrad)" stroke-width="1.2"/>
+                    <circle cx="144" cy="103" r="3.2" fill="#ffffff"/>
+                    <line x1="216" y1="95" x2="216" y2="101" stroke="url(#goldMetalGrad)" stroke-width="1.2"/>
+                    <circle cx="216" cy="103" r="3.2" fill="#ffffff"/>
+                `;
+            } else {
+                earContainer.innerHTML = '';
+            }
+
+            if (dollState.accessories.glasses) {
+                glassesContainer.innerHTML = `
+                    <rect x="150" y="75" width="25" height="13" rx="4" fill="${c.dark}" fill-opacity="0.45" stroke="${c.main}" stroke-width="2"/>
+                    <rect x="185" y="75" width="25" height="13" rx="4" fill="${c.dark}" fill-opacity="0.45" stroke="${c.main}" stroke-width="2"/>
+                    <path d="M175,80 Q180,78 185,80" stroke="${c.main}" stroke-width="2" fill="none"/>
+                    <line x1="146" y1="79" x2="150" y2="79" stroke="${c.main}" stroke-width="1.8"/>
+                    <line x1="210" y1="79" x2="214" y2="79" stroke="${c.main}" stroke-width="1.8"/>
+                `;
+            } else {
+                glassesContainer.innerHTML = '';
+            }
+
+            if (dollState.accessories.beanie) {
+                headContainer.innerHTML = `
+                    <path d="M141,54 C141,22 219,22 219,54 Z" fill="${c.main}"/>
+                    <rect x="139" y="47" width="82" height="13" rx="6" fill="${c.dark}" stroke="${c.light}" stroke-width="0.8"/>
+                    <path d="M150,48 L150,59 M162,48 L162,59 M174,48 L174,59 M186,48 L186,59 M198,48 L198,59 M210,48 L210,59" stroke="${c.light}" stroke-width="1.3" opacity="0.45"/>
+                `;
+            } else if (dollState.accessories.tiara) {
+                headContainer.innerHTML = `
+                    <path d="M156,41 L164,29 L172,37 L180,22 L188,37 L196,29 L204,41 Q180,45 156,41 Z" fill="url(#goldMetalGrad)" stroke="#fef08a" stroke-width="0.8"/>
+                    <circle cx="180" cy="31" r="2.2" fill="#ffffff"/>
+                `;
+            } else {
+                headContainer.innerHTML = '';
+            }
+
+            if (dollState.accessories.bag) {
+                bagContainer.innerHTML = `
+                    <path d="M238,276 L238,298" stroke="${c.dark}" stroke-width="2"/>
+                    <rect x="220" y="297" width="36" height="23" rx="5" fill="${c.main}" stroke="${c.light}" stroke-width="1"/>
+                    <path d="M220,301 L238,311 L256,301" stroke="${c.dark}" stroke-width="1.4" fill="none"/>
+                `;
+            } else {
+                bagContainer.innerHTML = '';
+            }
+        }
+
+        function setBackdrop(type) {
+            dollState.backdrop = type;
+            const stage = document.getElementById('dollStage');
+            const svg = document.getElementById('stageBackdropSvg');
+
+            stage.classList.remove('stage-winter', 'stage-ballroom', 'stage-chalet', 'stage-paris', 'stage-runway');
+            stage.classList.add(`stage-${type}`);
+
+            if (type === 'winter') {
+                svg.innerHTML = `
+                    <circle cx="285" cy="75" r="24" fill="#fef9c3" opacity="0.75"/>
+                    <path d="M0,468 Q180,448 360,468 L360,530 L0,530 Z" fill="#f1f5f9" opacity="0.88"/>
+                    <circle cx="55" cy="115" r="2.5" fill="#ffffff" opacity="0.75"/>
+                    <circle cx="115" cy="75" r="2" fill="#ffffff" opacity="0.65"/>
+                    <circle cx="245" cy="140" r="3" fill="#ffffff" opacity="0.75"/>
+                    <circle cx="310" cy="195" r="2" fill="#ffffff" opacity="0.65"/>
+                    <text x="180" y="34" text-anchor="middle" fill="#ffffff" opacity="0.65" font-family="serif" font-style="italic" font-size="13">Kış Masalı</text>
+                `;
+            } else if (type === 'ballroom') {
+                svg.innerHTML = `
+                    <polygon points="55,215 18,385 92,385" fill="#0d3b28" opacity="0.75"/>
+                    <polygon points="55,162 26,288 84,288" fill="#124d35" opacity="0.85"/>
+                    <circle cx="55" cy="156" r="5" fill="#eed28b"/>
+                    <circle cx="44" cy="245" r="3" fill="#e11d48"/><circle cx="66" cy="302" r="3" fill="#eed28b"/><circle cx="38" cy="345" r="3" fill="#eed28b"/>
+                    <rect x="0" y="486" width="360" height="44" fill="#120408" opacity="0.75"/>
+                    <text x="180" y="34" text-anchor="middle" fill="#f9e9c2" opacity="0.55" font-family="serif" font-style="italic" font-size="13">Yılbaşı Gala Gecesi</text>
+                `;
+            } else if (type === 'chalet') {
+                svg.innerHTML = `
+                    <circle cx="70" cy="70" r="38" fill="#f9e9c2" opacity="0.14"/>
+                    <circle cx="290" cy="85" r="46" fill="#f9e9c2" opacity="0.12"/>
+                    <rect x="0" y="486" width="360" height="44" fill="#140905" opacity="0.75"/>
+                    <text x="180" y="34" text-anchor="middle" fill="#f9e9c2" opacity="0.5" font-family="serif" font-style="italic" font-size="13">Şömine Başı Dağ Evi</text>
+                `;
+            } else if (type === 'paris') {
+                svg.innerHTML = `
+                    <path d="M285,145 L278,245 L262,368 L274,368 L285,312 L296,368 L308,368 L292,245 Z" fill="#2b1226" opacity="0.45"/>
+                    <rect x="0" y="486" width="360" height="44" fill="#261021" opacity="0.7"/>
+                    <text x="180" y="34" text-anchor="middle" fill="#fde68a" opacity="0.55" font-family="serif" font-style="italic" font-size="13">Paris'te Gün Batımı</text>
+                `;
+            } else {
+                svg.innerHTML = `
+                    <polygon points="180,0 70,530 290,530" fill="#ffffff" opacity="0.06"/>
+                    <rect x="0" y="486" width="360" height="44" fill="#09070d" opacity="0.8"/>
+                    <text x="180" y="34" text-anchor="middle" fill="#eed28b" opacity="0.55" font-family="serif" font-style="italic" font-size="13">Haute Couture Podyumu</text>
+                `;
+            }
+        }
+
+        function randomizeOutfit() {
+            const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+            const useDress = Math.random() > 0.5;
+
+            if (useDress) {
+                const dresses = WARDROBE_CATALOG.dresses.items.filter(i => i.id !== 'none');
+                dollState.dress = { id: pick(dresses).id, color: pick(FASHION_COLORS).id };
+            } else {
+                dollState.dress.id = 'none';
+                dollState.top = { id: pick(WARDROBE_CATALOG.tops.items).id, color: pick(FASHION_COLORS).id };
+                dollState.bottom = { id: pick(WARDROBE_CATALOG.bottoms.items).id, color: pick(FASHION_COLORS).id };
+            }
+
+            const coats = WARDROBE_CATALOG.coats.items;
+            dollState.coat = { id: Math.random() > 0.35 ? pick(coats).id : 'none', color: pick(FASHION_COLORS).id };
+            dollState.shoes = { id: pick(WARDROBE_CATALOG.shoes.items).id, color: pick(FASHION_COLORS).id };
+
+            Object.keys(dollState.accessories).forEach(k => dollState.accessories[k] = false);
+            const headChoice = pick(['none', 'beanie', 'tiara']);
+            if (headChoice !== 'none') dollState.accessories[headChoice] = true;
+            if (Math.random() > 0.5) dollState.accessories.scarf = true;
+            if (Math.random() > 0.5) dollState.accessories.bag = true;
+            if (Math.random() > 0.5) dollState.accessories.earrings = true;
+            if (Math.random() > 0.65) dollState.accessories.glasses = true;
+            dollState.accColor = pick(FASHION_COLORS).id;
+
+            renderWardrobeItems();
+            renderColorSwatches();
+            renderDoll();
+            showToast('Sıla için yeni bir kombin hazırlandı! ✨');
+        }
+
+        function downloadOutfitPng() {
+            try {
+                const canvas = document.createElement('canvas');
+                canvas.width = 720;
+                canvas.height = 1060;
+                const ctx = canvas.getContext('2d');
+
+                const bgGrad = ctx.createLinearGradient(0, 0, 0, canvas.height);
+                if (dollState.backdrop === 'winter') {
+                    bgGrad.addColorStop(0, '#132542');
+                    bgGrad.addColorStop(1, '#dce8f5');
+                } else if (dollState.backdrop === 'paris') {
+                    bgGrad.addColorStop(0, '#3b1c36');
+                    bgGrad.addColorStop(1, '#ebd0c5');
+                } else if (dollState.backdrop === 'runway') {
+                    bgGrad.addColorStop(0, '#3c334d');
+                    bgGrad.addColorStop(1, '#0c0a12');
+                } else if (dollState.backdrop === 'ballroom') {
+                    bgGrad.addColorStop(0, '#631b2d');
+                    bgGrad.addColorStop(1, '#140408');
+                } else {
+                    bgGrad.addColorStop(0, '#6e3f23');
+                    bgGrad.addColorStop(1, '#1a0c06');
+                }
+                ctx.fillStyle = bgGrad;
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                ctx.strokeStyle = 'rgba(238, 210, 139, 0.75)';
+                ctx.lineWidth = 6;
+                ctx.strokeRect(22, 22, canvas.width - 44, canvas.height - 44);
+
+                const dollSvgEl = document.getElementById('silaDollSvg');
+                const serializer = new XMLSerializer();
+                const svgString = serializer.serializeToString(dollSvgEl);
+                const svgBlob = new Blob([svgString], { type: 'image/svg+xml;charset=utf-8' });
+                const url = URL.createObjectURL(svgBlob);
+
+                const img = new Image();
+                img.onload = function () {
+                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+                    ctx.fillStyle = 'rgba(249, 233, 194, 0.92)';
+                    ctx.font = 'italic 24px Georgia, serif';
+                    ctx.textAlign = 'center';
+                    ctx.fillText("Sıla'nın Stil Atölyesi • Advent Calendar Hatırası", canvas.width / 2, canvas.height - 38);
+
+                    URL.revokeObjectURL(url);
+
+                    const link = document.createElement('a');
+                    link.download = 'Silanin-Kombini.png';
+                    link.href = canvas.toDataURL('image/png');
+                    link.click();
+                    showToast('Kombin fotoğrafı PNG olarak indirildi! 📸❤️');
+                };
+                img.src = url;
+            } catch (e) {
+                console.error(e);
+                showToast('Görsel oluşturulurken bir hata oluştu.');
+            }
+        }
+
+        // =========================================================================
+        // 9. TOAST NOTIFICATION & GENTLE FALLING SNOW
+        // =========================================================================
+        let toastTimeout;
+        function showToast(msg) {
+            const toast = document.getElementById('toastBox');
+            const msgEl = document.getElementById('toastMessage');
+            msgEl.textContent = msg;
+
+            toast.classList.remove('opacity-0', 'translate-y-4', 'pointer-events-none');
+            toast.classList.add('opacity-100', 'translate-y-0');
+
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-4', 'pointer-events-none');
+                toast.classList.remove('opacity-100', 'translate-y-0');
+            }, 3400);
+        }
+
+        function initSnowfall() {
+            const canvas = document.getElementById('snowCanvas');
+            const ctx = canvas.getContext('2d');
+            let width = canvas.width = window.innerWidth;
+            let height = canvas.height = window.innerHeight;
+
+            window.addEventListener('resize', () => {
+                width = canvas.width = window.innerWidth;
+                height = canvas.height = window.innerHeight;
+            });
+
+            const flakeCount = Math.min(80, Math.floor(width / 16));
+            const flakes = Array.from({ length: flakeCount }, () => ({
+                x: Math.random() * width,
+                y: Math.random() * height,
+                r: Math.random() * 2.5 + 0.8,
+                d: Math.random() * 0.6 + 0.2,
+                drift: Math.random() * 0.5 - 0.25,
+                opacity: Math.random() * 0.45 + 0.18
+            }));
+
+            function drawSnow() {
+                ctx.clearRect(0, 0, width, height);
+                for (let i = 0; i < flakes.length; i++) {
+                    const f = flakes[i];
+                    ctx.beginPath();
+                    ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(249, 233, 194, ${f.opacity})`;
+                    ctx.fill();
+
+                    f.y += f.d;
+                    f.x += f.drift + Math.sin(f.y * 0.01) * 0.2;
+
+                    if (f.y > height) {
+                        f.y = -5;
+                        f.x = Math.random() * width;
+                    }
+                    if (f.x > width) f.x = 0;
+                    if (f.x < 0) f.x = width;
+                }
+                requestAnimationFrame(drawSnow);
+            }
+
+            drawSnow();
+        }
+
+        window.onload = initApp;
+    </script>
+</body>
+</html>
